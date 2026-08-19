@@ -1,0 +1,69 @@
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FleetMapComponent } from '../fleet-map/fleet-map.component';
+import { TruckListComponent } from '../truck-list/truck-list.component';
+import { FleetStore } from '../../services/fleet.store';
+import { ConnectionState } from '../../models/telemetry.model';
+
+const CONNECTION_LABELS: Record<ConnectionState, string> = {
+  idle: 'Not connected',
+  connecting: 'Connecting…',
+  open: 'Live',
+  reconnecting: 'Reconnecting…',
+  closed: 'Disconnected',
+};
+
+/**
+ * Phase 1 dashboard: fleet overview, live SSE telemetry and the truck map.
+ *
+ * It orchestrates only — the roster/telemetry merge lives in FleetStore and all
+ * sensor-quirk handling lives in the telemetry pipeline.
+ */
+@Component({
+  selector: 'app-dashboard',
+  imports: [DecimalPipe, FleetMapComponent, TruckListComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css',
+})
+export class DashboardComponent implements OnInit {
+  private readonly store = inject(FleetStore);
+
+  readonly trucks = this.store.trucks;
+  readonly summary = this.store.summary;
+  readonly now = this.store.now;
+  readonly loading = this.store.loading;
+  readonly error = this.store.error;
+  readonly retryNotice = this.store.retryNotice;
+  readonly telemetryStats = this.store.telemetryStats;
+  readonly telemetryError = this.store.telemetryError;
+
+  readonly selectedTruckId = signal<string | null>(null);
+
+  readonly connectionLabel = computed(() => CONNECTION_LABELS[this.store.connection()]);
+  readonly connectionState = this.store.connection;
+
+  /** Kept as a computed so the template avoids narrowing a `number | null` pipe input. */
+  readonly averageSpeedLabel = computed(() => {
+    const average = this.summary().averageSpeed;
+    return average === null ? '—' : average.toFixed(0);
+  });
+
+  readonly selectedTruck = computed(() => {
+    const id = this.selectedTruckId();
+    return id === null ? null : (this.trucks().find((truck) => truck.id === id) ?? null);
+  });
+
+  ngOnInit(): void {
+    this.store.start();
+  }
+
+  onSelect(truckId: string): void {
+    // Clicking the selected truck again clears the selection.
+    this.selectedTruckId.update((current) => (current === truckId ? null : truckId));
+  }
+
+  retry(): void {
+    this.store.refresh();
+  }
+}

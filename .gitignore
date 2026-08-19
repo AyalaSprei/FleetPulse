@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+client/dist/
+client/.angular/
+
+# Personal notes (not part of the deliverable)
+SUMMARY.md
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db

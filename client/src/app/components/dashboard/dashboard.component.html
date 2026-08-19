@@ -1,0 +1,121 @@
+<header class="topbar">
+  <div class="topbar__brand">
+    <h1>FleetPulse</h1>
+    <span class="topbar__subtitle">Dispatcher console</span>
+  </div>
+
+  <div class="topbar__status">
+    <span class="conn" [class]="'conn--' + connectionState()">
+      <span class="conn__dot"></span>
+      {{ connectionLabel() }}
+    </span>
+    <button type="button" class="btn" (click)="retry()" [disabled]="loading()">
+      {{ loading() ? 'Loading…' : 'Refresh roster' }}
+    </button>
+  </div>
+</header>
+
+@if (retryNotice(); as notice) {
+  <p class="banner banner--warn" role="status">
+    Fleet service returned 503 — retry {{ notice.attempt }} of {{ notice.maxAttempts }} in
+    {{ notice.waitMs / 1000 | number: '1.0-1' }}s
+    {{ notice.fromHeader ? '(honouring Retry-After)' : '(client backoff — no Retry-After header)' }}
+  </p>
+}
+
+@if (error(); as message) {
+  <p class="banner banner--error" role="alert">
+    {{ message }}
+    <button type="button" class="btn btn--ghost" (click)="retry()">Try again</button>
+  </p>
+}
+
+@if (telemetryError(); as message) {
+  <p class="banner banner--warn" role="status">{{ message }}</p>
+}
+
+<section class="stats" aria-label="Fleet overview">
+  <div class="stat">
+    <span class="stat__value">{{ summary().total }}</span>
+    <span class="stat__label">Trucks</span>
+  </div>
+  <div class="stat stat--active">
+    <span class="stat__value">{{ summary().active }}</span>
+    <span class="stat__label">Active</span>
+  </div>
+  <div class="stat stat--idle">
+    <span class="stat__value">{{ summary().idle }}</span>
+    <span class="stat__label">Idle</span>
+  </div>
+  <div class="stat stat--maintenance">
+    <span class="stat__value">{{ summary().maintenance }}</span>
+    <span class="stat__label">Maintenance</span>
+  </div>
+  <div class="stat">
+    <span class="stat__value">{{ averageSpeedLabel() }}</span>
+    <span class="stat__label">Avg km/h</span>
+  </div>
+  <div class="stat" [class.stat--danger]="summary().lowFuel > 0">
+    <span class="stat__value">{{ summary().lowFuel }}</span>
+    <span class="stat__label">Low fuel</span>
+  </div>
+  <div class="stat" [class.stat--warn]="summary().sensorFaults > 0">
+    <span class="stat__value">{{ summary().sensorFaults }}</span>
+    <span class="stat__label">Sensor faults</span>
+  </div>
+</section>
+
+<main class="layout">
+  <section class="panel panel--map" aria-label="Fleet map">
+    <app-fleet-map
+      [trucks]="trucks()"
+      [selectedTruckId]="selectedTruckId()"
+      (truckSelected)="onSelect($event)"
+    />
+  </section>
+
+  <aside class="panel panel--side">
+    <h2 class="panel__title">
+      Fleet
+      @if (selectedTruck(); as truck) {
+        <button type="button" class="btn btn--ghost btn--sm" (click)="onSelect(truck.id)">
+          Clear selection
+        </button>
+      }
+    </h2>
+
+    <app-truck-list
+      class="panel__list"
+      [trucks]="trucks()"
+      [selectedTruckId]="selectedTruckId()"
+      [now]="now()"
+      (truckSelected)="onSelect($event)"
+    />
+
+    <!-- Made visible on purpose: the dispatcher should be able to see how much
+         of the raw stream was corrected before it reached the screen. -->
+    <footer class="pipeline" aria-label="Telemetry pipeline">
+      <h3>Stream integrity</h3>
+      <dl>
+        <div><dt>Events</dt><dd>{{ telemetryStats().eventsReceived }}</dd></div>
+        <div><dt>Readings applied</dt><dd>{{ telemetryStats().readingsApplied }}</dd></div>
+        <div>
+          <dt>Out-of-order dropped</dt>
+          <dd>{{ telemetryStats().outOfOrderDropped }}</dd>
+        </div>
+        <div>
+          <dt>GPS batches collapsed</dt>
+          <dd>
+            {{ telemetryStats().batchesCollapsed }} ({{
+              telemetryStats().batchPointsDiscarded
+            }}
+            pts dropped)
+          </dd>
+        </div>
+        <div><dt>Speed faults</dt><dd>{{ telemetryStats().speedFaults }}</dd></div>
+        <div><dt>Fuel glitches</dt><dd>{{ telemetryStats().fuelGlitches }}</dd></div>
+        <div><dt>Reconnects</dt><dd>{{ telemetryStats().reconnects }}</dd></div>
+      </dl>
+    </footer>
+  </aside>
+</main>

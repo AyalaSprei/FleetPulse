@@ -1,0 +1,209 @@
+:host {
+  display: block;
+  overflow-y: auto;
+}
+
+.truck-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.truck-list__empty {
+  color: var(--fp-text-dim);
+  font-size: 13px;
+  padding: 16px 8px;
+}
+
+.truck-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'head metrics'
+    'flags age';
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--fp-border);
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--fp-surface);
+  color: var(--fp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.truck-card:hover {
+  background: var(--fp-surface-hover);
+}
+
+.truck-card:focus-visible {
+  outline: 2px solid var(--fp-accent);
+  outline-offset: 2px;
+}
+
+.truck-card--selected {
+  border-left-color: var(--fp-accent);
+  background: var(--fp-surface-hover);
+}
+
+.truck-card--stale {
+  opacity: 0.72;
+}
+
+.truck-card__head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.truck-card__name {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.truck-card__status {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fp-text-dim);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.status-dot--active {
+  background: var(--fp-active);
+}
+.status-dot--idle {
+  background: var(--fp-idle);
+}
+.status-dot--maintenance {
+  background: var(--fp-maintenance);
+}
+
+.truck-card__metrics {
+  grid-area: metrics;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.metric {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--fp-text);
+}
+
+.metric--faulted {
+  color: var(--fp-warn);
+}
+
+.metric__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.metric__value--sm {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.metric__unit {
+  font-size: 10px;
+  color: var(--fp-text-dim);
+}
+
+.metric--fuel {
+  align-items: center;
+  gap: 6px;
+}
+
+.fuel-bar {
+  width: 46px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fp-border);
+  overflow: hidden;
+  display: block;
+}
+
+.fuel-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--fp-active);
+  transition: width 0.4s ease-out;
+}
+
+.fuel-bar--low .fuel-bar__fill {
+  background: var(--fp-danger);
+}
+
+.metric--temp {
+  color: var(--fp-text-dim);
+}
+
+.truck-card__flags {
+  grid-area: flags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.flag {
+  font-size: 10px;
+  line-height: 1.6;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.flag--danger {
+  background: color-mix(in srgb, var(--fp-danger) 18%, transparent);
+  border-color: var(--fp-danger);
+  color: var(--fp-danger);
+}
+
+.flag--warn {
+  background: color-mix(in srgb, var(--fp-warn) 15%, transparent);
+  border-color: color-mix(in srgb, var(--fp-warn) 55%, transparent);
+  color: var(--fp-warn);
+}
+
+.flag--route {
+  background: var(--fp-border);
+  color: var(--fp-text-dim);
+}
+
+.truck-card__age {
+  grid-area: age;
+  justify-self: end;
+  font-size: 11px;
+  color: var(--fp-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.truck-card__age--stale {
+  color: var(--fp-warn);
+}

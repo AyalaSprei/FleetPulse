@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "concurrently --names \"server,client\" --prefix-colors \"cyan,magenta\" --kill-others-on-fail \"npm:start:server\" \"npm:start:client\"",
+    "start:server": "node server.js",
+    "start:client": "npm --prefix client start",
+    "install:all": "npm install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix client test"
   },
   "keywords": [],
   "author": "",
@@ -12,5 +17,8 @@
   "dependencies": {
     "express": "^5.2.1",
     "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.4"
   }
 }

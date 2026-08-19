@@ -1,0 +1,50 @@
+/* FleetPulse global theme. Component styles consume these tokens. */
+
+:root {
+  --fp-bg: #0b1220;
+  --fp-surface: #131c2e;
+  --fp-surface-hover: #1a2540;
+  --fp-border: #24314b;
+  --fp-text: #e2e8f0;
+  --fp-text-dim: #8fa0bd;
+
+  --fp-accent: #60a5fa;
+  --fp-active: #22c55e;
+  --fp-idle: #f59e0b;
+  --fp-maintenance: #94a3b8;
+  --fp-warn: #fbbf24;
+  --fp-danger: #ef4444;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fp-bg);
+  color: var(--fp-text);
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin scrollbars so the roster panel doesn't dominate the layout. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fp-border) transparent;
+}

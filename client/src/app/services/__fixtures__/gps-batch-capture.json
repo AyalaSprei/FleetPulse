@@ -1,0 +1,1287 @@
+[
+  {
+    "truckId": "truck_9",
+    "before": [
+      {
+        "truckId": "truck_9",
+        "speed": 4.792637370013908,
+        "location": {
+          "lat": 32.05832907617171,
+          "lng": 34.75632410755842
+        },
+        "heading": 90.83431109477823,
+        "fuel": 88.6006606828506,
+        "engineTemp": 75.64670776670489,
+        "status": "active",
+        "timestamp": 1787167725110
+      },
+      {
+        "truckId": "truck_9",
+        "speed": 7.4434115196221144,
+        "location": {
+          "lat": 32.058328794802115,
+          "lng": 34.75633340756741
+        },
+        "heading": 98.6136427831421,
+        "fuel": 88.59973025641065,
+        "engineTemp": 78.68271260278426,
+        "status": "active",
+        "timestamp": 1787167727117
+      },
+      {
+        "truckId": "truck_9",
+        "speed": 12.116861749825425,
+        "location": {
+          "lat": 32.05832921507242,
+          "lng": 34.756348547812685
+        },
+        "heading": 111.46363400337486,
+        "fuel": 88.59821564869192,
+        "engineTemp": 78.1670782864732,
+        "status": "active",
+        "timestamp": 1787167729126
+      }
+    ],
+    "batch": [
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.057739983994914,
+          "lng": 34.75571875150976
+        },
+        "speed": 8.754024019219617,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167681140,
+        "_batch": true,
+        "_batchIndex": 0,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05912003233192,
+          "lng": 34.75622109801736
+        },
+        "speed": 15.257620373049445,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167683140,
+        "_batch": true,
+        "_batchIndex": 1,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05833620466769,
+          "lng": 34.756825196583705
+        },
+        "speed": 14.648409042425612,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167685140,
+        "_batch": true,
+        "_batchIndex": 2,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05821702204689,
+          "lng": 34.75573447192548
+        },
+        "speed": 9.782907069694437,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167687140,
+        "_batch": true,
+        "_batchIndex": 3,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05886082846334,
+          "lng": 34.75600038916974
+        },
+        "speed": 7.592818661006481,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167689140,
+        "_batch": true,
+        "_batchIndex": 4,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05918686822899,
+          "lng": 34.75591355825884
+        },
+        "speed": 6.846566156021055,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167691140,
+        "_batch": true,
+        "_batchIndex": 5,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05783938614008,
+          "lng": 34.756500201287686
+        },
+        "speed": 10.855458853958265,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167693140,
+        "_batch": true,
+        "_batchIndex": 6,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.058901973423666,
+          "lng": 34.75646978562143
+        },
+        "speed": 10.438479665485598,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167695140,
+        "_batch": true,
+        "_batchIndex": 7,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.057593215063854,
+          "lng": 34.75685390530889
+        },
+        "speed": 12.937814517952052,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167697140,
+        "_batch": true,
+        "_batchIndex": 8,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.059177867066325,
+          "lng": 34.75692010832674
+        },
+        "speed": 12.886697948563134,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167699140,
+        "_batch": true,
+        "_batchIndex": 9,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.058321887404325,
+          "lng": 34.75644555685007
+        },
+        "speed": 6.987419276954824,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167701140,
+        "_batch": true,
+        "_batchIndex": 10,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05911988378431,
+          "lng": 34.75559151325989
+        },
+        "speed": 14.305499147906001,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167703140,
+        "_batch": true,
+        "_batchIndex": 11,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.057665835744324,
+          "lng": 34.756344878222734
+        },
+        "speed": 11.86791660904453,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167705140,
+        "_batch": true,
+        "_batchIndex": 12,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05888838069318,
+          "lng": 34.75662923729215
+        },
+        "speed": 8.978992010851897,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167707140,
+        "_batch": true,
+        "_batchIndex": 13,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.057734763948766,
+          "lng": 34.75570728632954
+        },
+        "speed": 6.661613373258449,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167709140,
+        "_batch": true,
+        "_batchIndex": 14,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05789586781574,
+          "lng": 34.75698881652178
+        },
+        "speed": 12.208428688448544,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167711140,
+        "_batch": true,
+        "_batchIndex": 15,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.058685925112634,
+          "lng": 34.75675020743177
+        },
+        "speed": 14.855780602936122,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167713140,
+        "_batch": true,
+        "_batchIndex": 16,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05833367907516,
+          "lng": 34.7555089764152
+        },
+        "speed": 10.226828096639462,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167715140,
+        "_batch": true,
+        "_batchIndex": 17,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.0581305908262,
+          "lng": 34.757345734715464
+        },
+        "speed": 6.191004334197045,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167717140,
+        "_batch": true,
+        "_batchIndex": 18,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05895846980283,
+          "lng": 34.75682786558291
+        },
+        "speed": 12.565591373118885,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167719140,
+        "_batch": true,
+        "_batchIndex": 19,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05746099533783,
+          "lng": 34.75592537152432
+        },
+        "speed": 12.282359616631684,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167721140,
+        "_batch": true,
+        "_batchIndex": 20,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05776571547391,
+          "lng": 34.75562048483606
+        },
+        "speed": 11.174939447916556,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167723140,
+        "_batch": true,
+        "_batchIndex": 21,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.058309939308174,
+          "lng": 34.755445444000436
+        },
+        "speed": 8.833504270805925,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167725140,
+        "_batch": true,
+        "_batchIndex": 22,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05832157868537,
+          "lng": 34.7558261033385
+        },
+        "speed": 13.548529402363869,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167727140,
+        "_batch": true,
+        "_batchIndex": 23,
+        "_batchTotal": 25
+      },
+      {
+        "truckId": "truck_9",
+        "location": {
+          "lat": 32.05780849964115,
+          "lng": 34.75712398942045
+        },
+        "speed": 11.143626515875548,
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167729140,
+        "_batch": true,
+        "_batchIndex": 24,
+        "_batchTotal": 25
+      }
+    ],
+    "after": [
+      {
+        "truckId": "truck_9",
+        "speed": 11.184739164482128,
+        "location": {
+          "lat": 32.058324441326185,
+          "lng": 34.756361688496895
+        },
+        "heading": 126.00413778091695,
+        "fuel": 88.59681755629636,
+        "engineTemp": 77.67035980855505,
+        "status": "active",
+        "timestamp": 1787167731140
+      },
+      {
+        "truckId": "truck_9",
+        "speed": 13.268333783604625,
+        "location": {
+          "lat": 32.05831260372644,
+          "lng": 34.756373305178734
+        },
+        "heading": 133.19160201236673,
+        "fuel": 88.59515901457341,
+        "engineTemp": 80.79761379219813,
+        "status": "active",
+        "timestamp": 1787167733143
+      },
+      {
+        "truckId": "truck_9",
+        "speed": 13.242308893708657,
+        "location": {
+          "lat": 32.05830464175244,
+          "lng": 34.75638781741525
+        },
+        "heading": 141.49896056607304,
+        "fuel": 88.5935037259617,
+        "engineTemp": 78.80829161684909,
+        "status": "active",
+        "timestamp": 1787167735154
+      }
+    ]
+  },
+  {
+    "truckId": "truck_5",
+    "before": [
+      {
+        "truckId": "truck_5",
+        "speed": 16.854551890751498,
+        "location": {
+          "lat": 32.06980578226374,
+          "lng": 34.79317503937921
+        },
+        "heading": 317.47451186919227,
+        "fuel": 88.33939723316423,
+        "engineTemp": 82.33682748930289,
+        "status": "active",
+        "timestamp": 1787167741188
+      },
+      {
+        "truckId": "truck_5",
+        "speed": 14.314336747073853,
+        "location": {
+          "lat": 32.06981756918422,
+          "lng": 34.79316157739105
+        },
+        "heading": 314.0911944116,
+        "fuel": 88.33760794107086,
+        "engineTemp": 77.2739761209021,
+        "status": "active",
+        "timestamp": 1787167743203
+      },
+      {
+        "truckId": "truck_5",
+        "speed": 16.864922846265728,
+        "location": {
+          "lat": 32.06983092678503,
+          "lng": 34.79314526820542
+        },
+        "heading": 303.3225839549525,
+        "fuel": 88.33549982571508,
+        "engineTemp": 78.93861725467266,
+        "status": "active",
+        "timestamp": 1787167745221
+      }
+    ],
+    "batch": [
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.07022292061615,
+          "lng": 34.79355241447511
+        },
+        "speed": 16.725775118568063,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167707228,
+        "_batch": true,
+        "_batchIndex": 0,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.07070661944937,
+          "lng": 34.793809109670086
+        },
+        "speed": 17.551778810144597,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167709228,
+        "_batch": true,
+        "_batchIndex": 1,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.06895416383693,
+          "lng": 34.79229943411621
+        },
+        "speed": 22.9801116293765,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167711228,
+        "_batch": true,
+        "_batchIndex": 2,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.06887425759506,
+          "lng": 34.79214917286447
+        },
+        "speed": 26.483576378800834,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167713228,
+        "_batch": true,
+        "_batchIndex": 3,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.07049632706977,
+          "lng": 34.79327260266336
+        },
+        "speed": 22.049006073016727,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167715228,
+        "_batch": true,
+        "_batchIndex": 4,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.070127803605615,
+          "lng": 34.79380795518655
+        },
+        "speed": 23.252850706501203,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167717228,
+        "_batch": true,
+        "_batchIndex": 5,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.07037662534268,
+          "lng": 34.793789878234016
+        },
+        "speed": 21.492641563229412,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167719228,
+        "_batch": true,
+        "_batchIndex": 6,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.06934061933265,
+          "lng": 34.79224981928452
+        },
+        "speed": 18.36320172227376,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167721228,
+        "_batch": true,
+        "_batchIndex": 7,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.070477439966986,
+          "lng": 34.79280328974022
+        },
+        "speed": 22.155062090980657,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167723228,
+        "_batch": true,
+        "_batchIndex": 8,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.07062846462023,
+          "lng": 34.79237179974268
+        },
+        "speed": 25.934972946598176,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167725228,
+        "_batch": true,
+        "_batchIndex": 9,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.06986673900679,
+          "lng": 34.79410594898806
+        },
+        "speed": 21.669646581329552,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167727228,
+        "_batch": true,
+        "_batchIndex": 10,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.06887164495553,
+          "lng": 34.79408395247064
+        },
+        "speed": 20.92120130544829,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167729228,
+        "_batch": true,
+        "_batchIndex": 11,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.07058674495918,
+          "lng": 34.79278735055814
+        },
+        "speed": 21.788038175979423,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167731228,
+        "_batch": true,
+        "_batchIndex": 12,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.069115156981454,
+          "lng": 34.79223254057101
+        },
+        "speed": 20.778123953851118,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167733228,
+        "_batch": true,
+        "_batchIndex": 13,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.06947151794404,
+          "lng": 34.792453348578505
+        },
+        "speed": 21.573568552181232,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167735228,
+        "_batch": true,
+        "_batchIndex": 14,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.06976470430095,
+          "lng": 34.79230390658009
+        },
+        "speed": 22.451217209915256,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167737228,
+        "_batch": true,
+        "_batchIndex": 15,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.070675207577864,
+          "lng": 34.79387821634329
+        },
+        "speed": 21.231210910830058,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167739228,
+        "_batch": true,
+        "_batchIndex": 16,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.070104170001194,
+          "lng": 34.79228169499989
+        },
+        "speed": 17.64069409653395,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167741228,
+        "_batch": true,
+        "_batchIndex": 17,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.069934730041794,
+          "lng": 34.79250244720592
+        },
+        "speed": 26.20075628505416,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167743228,
+        "_batch": true,
+        "_batchIndex": 18,
+        "_batchTotal": 20
+      },
+      {
+        "truckId": "truck_5",
+        "location": {
+          "lat": 32.07054404558137,
+          "lng": 34.79318456276893
+        },
+        "speed": 18.65812003260565,
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167745228,
+        "_batch": true,
+        "_batchIndex": 19,
+        "_batchTotal": 20
+      }
+    ],
+    "after": [
+      {
+        "truckId": "truck_5",
+        "speed": 21.57320389286484,
+        "location": {
+          "lat": 32.06984764228729,
+          "lng": 34.79312410728935
+        },
+        "heading": 294.62523561482726,
+        "fuel": 88.33280317522846,
+        "engineTemp": 82.91687377932647,
+        "status": "active",
+        "timestamp": 1787167747228
+      },
+      {
+        "truckId": "truck_5",
+        "speed": 22.945568273730274,
+        "location": {
+          "lat": 32.069855540669046,
+          "lng": 34.7930965342878
+        },
+        "heading": 286.6375724106638,
+        "fuel": 88.32993497919425,
+        "engineTemp": 83.74491389713134,
+        "status": "active",
+        "timestamp": 1787167749242
+      },
+      {
+        "truckId": "truck_5",
+        "speed": 18.241926020769405,
+        "location": {
+          "lat": 32.069867140211294,
+          "lng": 34.79307690267022
+        },
+        "heading": 274.09471164457625,
+        "fuel": 88.32765473844165,
+        "engineTemp": 81.23334032444234,
+        "status": "active",
+        "timestamp": 1787167751256
+      }
+    ]
+  },
+  {
+    "truckId": "truck_8",
+    "before": [
+      {
+        "truckId": "truck_8",
+        "speed": 41.21942033536155,
+        "location": {
+          "lat": 32.06785023230265,
+          "lng": 34.771667374331415
+        },
+        "heading": 109.55680002474037,
+        "fuel": 57.111725989645365,
+        "engineTemp": 84.97719672379172,
+        "status": "active",
+        "timestamp": 1787167745221
+      },
+      {
+        "truckId": "truck_8",
+        "speed": 42.50633067400599,
+        "location": {
+          "lat": 32.06784163170656,
+          "lng": 34.771719806537426
+        },
+        "heading": 99.56131382828016,
+        "fuel": 57.10641269831111,
+        "engineTemp": 85.8383699129326,
+        "status": "active",
+        "timestamp": 1787167747228
+      },
+      {
+        "truckId": "truck_8",
+        "speed": 38.88005991744573,
+        "location": {
+          "lat": 32.06783330139967,
+          "lng": 34.77176768736101
+        },
+        "heading": 91.73868611607764,
+        "fuel": 57.10155269082143,
+        "engineTemp": 85.22678378700044,
+        "status": "active",
+        "timestamp": 1787167749242
+      }
+    ],
+    "batch": [
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06786645614647,
+          "lng": 34.77202036299293
+        },
+        "speed": 46.11552811134727,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167713256,
+        "_batch": true,
+        "_batchIndex": 0,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.068229800939626,
+          "lng": 34.77182035594126
+        },
+        "speed": 41.30571435449644,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167715256,
+        "_batch": true,
+        "_batchIndex": 1,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06782639322887,
+          "lng": 34.77241680171115
+        },
+        "speed": 41.41371235617474,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167717256,
+        "_batch": true,
+        "_batchIndex": 2,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06773957467582,
+          "lng": 34.772518655347405
+        },
+        "speed": 38.310015980004515,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167719256,
+        "_batch": true,
+        "_batchIndex": 3,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06779341954073,
+          "lng": 34.77167485529843
+        },
+        "speed": 43.00677345747238,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167721256,
+        "_batch": true,
+        "_batchIndex": 4,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06694307499489,
+          "lng": 34.77246109553417
+        },
+        "speed": 38.64290094505785,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167723256,
+        "_batch": true,
+        "_batchIndex": 5,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06813110413045,
+          "lng": 34.772113996090944
+        },
+        "speed": 46.39050580092047,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167725256,
+        "_batch": true,
+        "_batchIndex": 6,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06882173506151,
+          "lng": 34.77220064309242
+        },
+        "speed": 38.86569765227395,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167727256,
+        "_batch": true,
+        "_batchIndex": 7,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.0679203482345,
+          "lng": 34.77094501680673
+        },
+        "speed": 43.27783700881386,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167729256,
+        "_batch": true,
+        "_batchIndex": 8,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.0682984874939,
+          "lng": 34.771649486670455
+        },
+        "speed": 44.668424663664936,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167731256,
+        "_batch": true,
+        "_batchIndex": 9,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06750734917842,
+          "lng": 34.7712887153589
+        },
+        "speed": 48.02841012934478,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167733256,
+        "_batch": true,
+        "_batchIndex": 10,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.068684758731344,
+          "lng": 34.77221815677952
+        },
+        "speed": 47.607055486436415,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167735256,
+        "_batch": true,
+        "_batchIndex": 11,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.066997945886634,
+          "lng": 34.77089680245353
+        },
+        "speed": 43.652588780464285,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167737256,
+        "_batch": true,
+        "_batchIndex": 12,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.068289655530805,
+          "lng": 34.77180395376672
+        },
+        "speed": 45.12692381445214,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167739256,
+        "_batch": true,
+        "_batchIndex": 13,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06711936569637,
+          "lng": 34.77179699853055
+        },
+        "speed": 40.21705196066565,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167741256,
+        "_batch": true,
+        "_batchIndex": 14,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.067255386972015,
+          "lng": 34.77278441266419
+        },
+        "speed": 44.12091172292074,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167743256,
+        "_batch": true,
+        "_batchIndex": 15,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.068007104411166,
+          "lng": 34.77191096656958
+        },
+        "speed": 45.58159213560608,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167745256,
+        "_batch": true,
+        "_batchIndex": 16,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.067062678443044,
+          "lng": 34.771639587858004
+        },
+        "speed": 43.97362096747352,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167747256,
+        "_batch": true,
+        "_batchIndex": 17,
+        "_batchTotal": 19
+      },
+      {
+        "truckId": "truck_8",
+        "location": {
+          "lat": 32.06689741780121,
+          "lng": 34.77274054184004
+        },
+        "speed": 43.9323513122532,
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167749256,
+        "_batch": true,
+        "_batchIndex": 18,
+        "_batchTotal": 19
+      }
+    ],
+    "after": [
+      {
+        "truckId": "truck_8",
+        "speed": 43.06253906925,
+        "location": {
+          "lat": 32.06784168889562,
+          "lng": 34.771820858050404
+        },
+        "heading": 76.86342385932574,
+        "fuel": 57.09616987343777,
+        "engineTemp": 88.03623378640565,
+        "status": "active",
+        "timestamp": 1787167751256
+      },
+      {
+        "truckId": "truck_8",
+        "speed": 45.7753186544455,
+        "location": {
+          "lat": 32.06784297923234,
+          "lng": 34.77187806264782
+        },
+        "heading": 71.66120517505215,
+        "fuel": 57.09044795860597,
+        "engineTemp": 90.81526637624464,
+        "status": "active",
+        "timestamp": 1787167753268
+      },
+      {
+        "truckId": "truck_8",
+        "speed": 50.48608941420382,
+        "location": {
+          "lat": 32.06785313229609,
+          "lng": 34.77194034816748
+        },
+        "heading": 82.03190083643017,
+        "fuel": 57.08413719742919,
+        "engineTemp": 89.74372751001141,
+        "status": "active",
+        "timestamp": 1787167755282
+      }
+    ]
+  }
+]

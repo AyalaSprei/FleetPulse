@@ -1,0 +1,71 @@
+<ul class="truck-list" role="list">
+  @for (truck of trucks(); track truck.id) {
+    <li>
+      <button
+        type="button"
+        class="truck-card"
+        [class.truck-card--selected]="truck.id === selectedTruckId()"
+        [class.truck-card--stale]="truck.stale"
+        [attr.aria-pressed]="truck.id === selectedTruckId()"
+        (click)="select(truck.id)"
+      >
+        <span class="truck-card__head">
+          <span class="status-dot" [class]="'status-dot--' + truck.status"></span>
+          <span class="truck-card__name">{{ truck.name }}</span>
+          <span class="truck-card__status">{{ truck.status }}</span>
+        </span>
+
+        <span class="truck-card__metrics">
+          <span class="metric" [class.metric--faulted]="truck.speedFault !== null">
+            <span class="metric__value">{{ speedLabel(truck) }}</span>
+            <span class="metric__unit">km/h</span>
+          </span>
+
+          <span class="metric metric--fuel" [class.metric--faulted]="truck.fuelFault !== null">
+            <span class="fuel-bar" [class.fuel-bar--low]="truck.lowFuel">
+              <span class="fuel-bar__fill" [style.width.%]="fuelPercent(truck)"></span>
+            </span>
+            <span class="metric__value metric__value--sm">
+              {{ truck.fuel !== null ? (truck.fuel | number: '1.0-0') + '%' : '—' }}
+            </span>
+          </span>
+
+          <span class="metric metric--temp">
+            <span class="metric__value metric__value--sm">
+              {{ truck.engineTemp !== null ? (truck.engineTemp | number: '1.0-0') + '°C' : '—' }}
+            </span>
+          </span>
+        </span>
+
+        <span class="truck-card__flags">
+          @if (truck.lowFuel) {
+            <span class="flag flag--danger">Low fuel</span>
+          }
+          @if (speedFaultNote(truck); as note) {
+            <span class="flag flag--warn" [title]="note">Speed sensor fault</span>
+          }
+          @if (fuelFaultNote(truck); as note) {
+            <span class="flag flag--warn" [title]="note">Fuel sensor glitch</span>
+          }
+          <!-- Only operationally actionable flags belong here. Pipeline counters
+               (out-of-order drops, batch collapses) live in the Stream integrity
+               panel, where they are labelled as diagnostics. -->
+          @if (truck.stale) {
+            <span class="flag flag--warn" [title]="'No fresh telemetry — position may be outdated'">
+              Stale position
+            </span>
+          }
+          @if (truck.currentRouteId) {
+            <span class="flag flag--route">{{ truck.currentRouteId }}</span>
+          }
+        </span>
+
+        <span class="truck-card__age" [class.truck-card__age--stale]="truck.stale">
+          {{ age(truck) }}
+        </span>
+      </button>
+    </li>
+  } @empty {
+    <li class="truck-list__empty">No trucks yet — waiting for the fleet roster.</li>
+  }
+</ul>
