@@ -1,0 +1,113 @@
+<form class="assign" (submit)="submit($event)">
+  <div class="assign__row">
+    <select
+      class="field"
+      [value]="truckId()"
+      (change)="setTruck($event)"
+      aria-label="Truck to assign"
+      required
+    >
+      <option value="">Select truck…</option>
+      @for (truck of assignableTrucks(); track truck.id) {
+        <option [value]="truck.id">{{ truck.name }} ({{ truck.status }})</option>
+      }
+    </select>
+
+    <select class="field field--sm" [value]="priority()" (change)="setPriority($event)" aria-label="Priority">
+      @for (option of priorities; track option) {
+        <option [value]="option">{{ option }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="assign__row">
+    <input
+      class="field"
+      type="text"
+      placeholder="Destination"
+      [value]="destination()"
+      (input)="setDestination($event)"
+      required
+    />
+    <button type="submit" class="btn btn--primary" [disabled]="!canSubmit()">
+      {{ creating() ? 'Assigning…' : 'Assign' }}
+    </button>
+  </div>
+
+  <input
+    class="field"
+    type="text"
+    placeholder="Notes (optional)"
+    [value]="notes()"
+    (input)="setNotes($event)"
+  />
+
+  @if (assignableTrucks().length === 0) {
+    <p class="hint">Every available truck already has a route.</p>
+  }
+</form>
+
+<!-- 409s are shown with the name the server gave us, and only that name. -->
+@if (conflict(); as clash) {
+  <div class="conflict" role="alert">
+    <div class="conflict__head">
+      <strong>Conflict — your change was rejected</strong>
+      <button type="button" class="btn btn--ghost btn--sm" (click)="dismissConflict()">Dismiss</button>
+    </div>
+
+    <p class="conflict__msg">{{ clash.message }}</p>
+
+    <dl class="conflict__grid">
+      @if (clash.by) {
+        <div>
+          <dt>Changed by</dt>
+          <dd class="conflict__who">{{ who(clash.by) }}</dd>
+        </div>
+      } @else {
+        <div>
+          <dt>Changed by</dt>
+          <dd class="conflict__who conflict__who--unknown" title="The server did not name the dispatcher for this conflict">
+            not reported by server
+          </dd>
+        </div>
+      }
+      @if (clash.yourVersion !== null) {
+        <div><dt>Your version</dt><dd>v{{ clash.yourVersion }}</dd></div>
+      }
+      @if (clash.currentVersion !== null) {
+        <div><dt>Server version</dt><dd>v{{ clash.currentVersion }}</dd></div>
+      }
+      @if (clash.routeId) {
+        <div><dt>Route</dt><dd>{{ clash.routeId }}</dd></div>
+      }
+    </dl>
+
+    <p class="conflict__hint">
+      The list below has been refreshed to the winning version — review it and retry.
+    </p>
+  </div>
+}
+
+@if (error(); as message) {
+  <p class="banner banner--error" role="alert">{{ message }}</p>
+}
+
+<div class="routes">
+  @for (route of routes(); track route.id) {
+    <app-route-card
+      [route]="route"
+      [truckName]="truckName(route.truckId)"
+      [reassignTargets]="reassignTargets(route.truckId)"
+      [busy]="isBusy(route.id)"
+      (statusChange)="onStatusChange($event)"
+      (reassign)="onReassign($event)"
+    />
+  } @empty {
+    <p class="hint">No routes yet. Assign one above.</p>
+  }
+</div>
+
+<footer class="identity">
+  Acting as <strong>{{ dispatcherLabel }}</strong>
+  <button type="button" class="btn btn--ghost btn--sm" (click)="refresh()">Refresh</button>
+</footer>

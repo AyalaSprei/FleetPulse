@@ -1,0 +1,69 @@
+<article class="route" [class.route--closed]="!isOpen()" [class.route--busy]="busy()">
+  <header class="route__head">
+    <span class="route__dest">{{ route().destination }}</span>
+    <span class="badge" [class]="'badge--' + route().status">{{ route().status }}</span>
+  </header>
+
+  <p class="route__meta">
+    <span class="route__truck">{{ truckName() }}</span>
+    <span class="dot">·</span>
+    <span class="route__priority" [class.route__priority--high]="
+        route().priority === 'high' || route().priority === 'urgent'
+      ">{{ route().priority }}</span>
+    <span class="dot">·</span>
+    <span class="route__id">{{ route().id }} v{{ route()._version }}</span>
+  </p>
+
+  @if (route().notes) {
+    <p class="route__notes">{{ route().notes }}</p>
+  }
+
+  <!-- Attribution, read directly off the route's own fields. -->
+  <ul class="audit" role="list">
+    @for (line of audit(); track line.label) {
+      <li>
+        <span class="audit__label">{{ line.label }}</span>
+        <span class="audit__actor">{{ who(line.actor) }}</span>
+        <span class="audit__at">{{ line.at | date: 'HH:mm:ss' }}</span>
+      </li>
+    }
+    @if (unattributedChanges() > 0) {
+      <li
+        class="audit__gap"
+        [title]="
+          'The server stores only the most recent editor per change type, so earlier changes cannot be attributed'
+        "
+      >
+        +{{ unattributedChanges() }} earlier change(s) — editor not recorded
+      </li>
+    }
+  </ul>
+
+  @if (isOpen()) {
+    <footer class="route__actions">
+      @for (status of nextStatuses(); track status) {
+        <button
+          type="button"
+          class="btn btn--sm"
+          [class.btn--danger]="status === 'cancelled'"
+          [disabled]="busy()"
+          (click)="onStatus(status)"
+        >
+          {{ status === 'in-progress' ? 'Start' : status === 'completed' ? 'Complete' : 'Cancel' }}
+        </button>
+      }
+
+      <select
+        class="reassign"
+        [disabled]="busy() || reassignTargets().length === 0"
+        (change)="onReassign($event)"
+        aria-label="Reassign to another truck"
+      >
+        <option value="">Reassign to…</option>
+        @for (truck of reassignTargets(); track truck.id) {
+          <option [value]="truck.id">{{ truck.name }}</option>
+        }
+      </select>
+    </footer>
+  }
+</article>

@@ -75,22 +75,46 @@
   </section>
 
   <aside class="panel panel--side">
-    <h2 class="panel__title">
-      Fleet
-      @if (selectedTruck(); as truck) {
+    <div class="tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.tab--active]="panel() === 'fleet'"
+        [attr.aria-selected]="panel() === 'fleet'"
+        (click)="showPanel('fleet')"
+      >
+        Fleet <span class="tab__count">{{ summary().total }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.tab--active]="panel() === 'routes'"
+        [attr.aria-selected]="panel() === 'routes'"
+        (click)="showPanel('routes')"
+      >
+        Routes <span class="tab__count">{{ openRouteCount() }}</span>
+      </button>
+
+      @if (panel() === 'fleet' && selectedTruck(); as truck) {
         <button type="button" class="btn btn--ghost btn--sm" (click)="onSelect(truck.id)">
-          Clear selection
+          Clear
         </button>
       }
-    </h2>
+    </div>
 
-    <app-truck-list
-      class="panel__list"
-      [trucks]="trucks()"
-      [selectedTruckId]="selectedTruckId()"
-      [now]="now()"
-      (truckSelected)="onSelect($event)"
-    />
+    @if (panel() === 'fleet') {
+      <app-truck-list
+        class="panel__list"
+        [trucks]="trucks()"
+        [selectedTruckId]="selectedTruckId()"
+        [now]="now()"
+        (truckSelected)="onSelect($event)"
+      />
+    } @else {
+      <app-route-manager class="panel__list" />
+    }
 
     <!-- Made visible on purpose: the dispatcher should be able to see how much
          of the raw stream was corrected before it reached the screen. -->

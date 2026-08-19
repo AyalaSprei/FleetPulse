@@ -2,7 +2,9 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FleetMapComponent } from '../fleet-map/fleet-map.component';
 import { TruckListComponent } from '../truck-list/truck-list.component';
+import { RouteManagerComponent } from '../route-manager/route-manager.component';
 import { FleetStore } from '../../services/fleet.store';
+import { RouteStore } from '../../services/route.store';
 import { ConnectionState } from '../../models/telemetry.model';
 
 const CONNECTION_LABELS: Record<ConnectionState, string> = {
@@ -21,13 +23,17 @@ const CONNECTION_LABELS: Record<ConnectionState, string> = {
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [DecimalPipe, FleetMapComponent, TruckListComponent],
+  imports: [DecimalPipe, FleetMapComponent, TruckListComponent, RouteManagerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit {
   private readonly store = inject(FleetStore);
+  private readonly routes = inject(RouteStore);
+
+  readonly panel = signal<'fleet' | 'routes'>('fleet');
+  readonly openRouteCount = computed(() => this.routes.openRoutes().length);
 
   readonly trucks = this.store.trucks;
   readonly summary = this.store.summary;
@@ -56,6 +62,11 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.start();
+    this.routes.start();
+  }
+
+  showPanel(panel: 'fleet' | 'routes'): void {
+    this.panel.set(panel);
   }
 
   onSelect(truckId: string): void {
