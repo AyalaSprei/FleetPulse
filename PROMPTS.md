@@ -35,5 +35,21 @@ server actually reported — falsifying position data, and the exact opposite of
 pipeline's contract. We hold back a bad *speed* reading and label it a fault; silently *relocating a
 truck* would feed the dispatcher a position that was never measured.
 
+## Phase 2: Route Management, Optimistic Locking & Conflicts
+- **Goal:** Let dispatchers create, advance, and reassign routes safely while several of them work the same fleet — detect collisions instead of silently overwriting, and show who caused them.
+- **Prompt:** "We are moving to phase 2, complete this list of demands: create new routes with truck assignment; update route status (assigned → in-progress → completed / cancelled); handle 409 conflicts gracefully — show the dispatcher WHO made the conflicting change; implement optimistic locking via If-Match header with route version; reassign routes between trucks; show route history / audit log."
+- **Critical Evaluation:**
+  - **Rejected the AI's first plan for the audit log.** It proposed opening a WebSocket to collect `route_assigned` / `route_updated` / `route_reassigned` broadcasts. Before accepting that, we asked it to inspect what the Route object already carries — it found `assignedBy`/`assignedAt`, `lastModifiedBy`/`lastModifiedAt`, `reassignedBy`/`reassignedAt` and `_version`. The audit line is now derived from those fields alone, so a whole real-time channel was avoided for a read-only display.
+  - The AI also proposed a standalone design document for the audit log; **rejected as over-engineering** for what is three lines on a card.
+  - Inspection of `server.js` revealed **three different 409 bodies**, and only two of them name an actor — the mid-processing conflict (line 283) returns just `{ error, currentVersion }`. We chose to render *"not reported by server"* for those rather than let the UI imply attribution it does not have. There is a test asserting no actor is invented.
+  - Noted that the server validates `If-Match` **twice** (before and after its artificial 200–800ms delay) to narrow a check-then-act race. Only safe because Node is single-threaded; a real database would do this atomically as `UPDATE ... WHERE version = ?`.
+  - Decided the store must **re-read the server state before rendering a conflict**, so the dispatcher resolves against the winning version rather than the stale one their write was rejected against.
+  - Status transitions are enforced client-side (`NEXT_ROUTE_STATUSES`) because the server accepts any status string it is given.
+
+### Known server gaps carried into Phase 2
+- **Reassign is not version-guarded.** `PUT /api/routes/:id/reassign` never reads `If-Match`; it only checks that the target truck is free and not in maintenance. Reassign is therefore last-write-wins. Not fixable client-side without modifying `server.js`.
+- **Audit history is inherently partial.** Each `*By` field holds only the most recent actor, so a route can name at most three people no matter how many times it changed. The card compares that against `_version - 1` and states how many earlier changes exist with no recorded editor, rather than presenting an incomplete timeline as complete.
+- **A failed `If-Match` returns 409, not 412.** RFC 9110 specifies 412 Precondition Failed. The client accepts 409 because that is what this server sends.
+
 
 
