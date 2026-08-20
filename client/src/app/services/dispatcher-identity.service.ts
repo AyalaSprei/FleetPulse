@@ -31,10 +31,25 @@ export class DispatcherIdentityService {
     return !!actor && actor === this.id;
   }
 
-  /** `dispatcher_a1b2c3d4` → `a1b2c3d4` for compact display. */
+  /**
+   * `dispatcher_a1b2c3d4` → `a1b2c3d4`. Viewer-independent: it reads the same to
+   * everyone, so this is the form that may be put on the wire.
+   */
+  short(actor: string | null | undefined): string {
+    if (!actor) return 'unknown';
+    return actor.replace(/^dispatcher_/, '');
+  }
+
+  /**
+   * Short form, except that *you* are called "you".
+   *
+   * Display only — the answer depends on who is asking. Sending this to another
+   * client makes them render our perspective as if it were theirs; every peer
+   * would show up as "you". Use `short()` for anything that leaves this tab.
+   */
   label(actor: string | null | undefined): string {
     if (!actor) return 'unknown';
-    return this.isMe(actor) ? 'you' : actor.replace(/^dispatcher_/, '');
+    return this.isMe(actor) ? 'you' : this.short(actor);
   }
 
   private restoreOrCreate(): string {

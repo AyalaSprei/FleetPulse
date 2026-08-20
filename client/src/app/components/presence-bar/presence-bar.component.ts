@@ -23,7 +23,8 @@ export class PresenceBarComponent {
   readonly others = this.presence.others;
   readonly unidentified = this.presence.unidentifiedCount;
   readonly connection = this.presence.connection;
-  readonly myLabel = this.presence.label(this.presence.myId);
+  /** Our short id, so our own avatar matches the one peers see for us. */
+  readonly myLabel = this.presence.myName;
 
   /** Beacon-derived: everyone who has proven they are here, plus us. */
   readonly totalActive = this.presence.activeCount;

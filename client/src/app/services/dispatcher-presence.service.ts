@@ -73,6 +73,8 @@ export class DispatcherPresenceService {
   readonly connection = this.socket.state;
   readonly myViewing = this._myViewing.asReadonly();
   readonly myId = this.identity.id;
+  /** Our own short id — the same form every peer sees for us. */
+  readonly myName = this.identity.short(this.identity.id);
   readonly lastSyncAt = this._lastSyncAt.asReadonly();
 
   /** Stale `dispatcher_left` events that a live beacon overruled. */
@@ -112,7 +114,9 @@ export class DispatcherPresenceService {
       this.socket.send({
         type: 'register_dispatcher',
         dispatcherId: this.identity.id,
-        name: `${this.identity.label(this.identity.id)}#${this.sessionId}`,
+        // `short()`, never `label()`: label() answers "you" for our own id, so
+        // registering with it told every peer our name was literally "you".
+        name: `${this.identity.short(this.identity.id)}#${this.sessionId}`,
       });
       this.resync('reconnect');
     });
@@ -234,7 +238,9 @@ export class DispatcherPresenceService {
       const next = new Map(current);
       next.set(dispatcherId, {
         id: dispatcherId,
-        name: patch.name ?? known?.name ?? dispatcherId,
+        // Beacons carry no name, so a peer discovered from one is known only by
+        // its id until it re-registers.
+        name: patch.name ?? known?.name ?? this.identity.short(dispatcherId),
         sessionId: patch.sessionId ?? known?.sessionId ?? null,
         viewingTruckId:
           patch.viewingTruckId !== undefined
@@ -316,12 +322,27 @@ export class DispatcherPresenceService {
     raw: string | undefined,
     fallback: string,
   ): { label: string; sessionId: string | null } {
-    if (!raw) return { label: fallback, sessionId: null };
+    if (!raw) return { label: this.identity.short(fallback), sessionId: null };
 
     const hash = raw.lastIndexOf('#');
-    if (hash <= 0) return { label: raw, sessionId: null };
+    const label = hash <= 0 ? raw : raw.slice(0, hash);
+    const sessionId = hash <= 0 ? null : raw.slice(hash + 1);
 
-    return { label: raw.slice(0, hash), sessionId: raw.slice(hash + 1) };
+    return { label: this.peerName(label, fallback), sessionId };
+  }
+
+  /**
+   * A peer is by definition never "you".
+   *
+   * Earlier builds registered with a viewer-relative label, so a tab still
+   * running one broadcasts the literal name "you". Trusting it renders a second
+   * "you" chip beside our own. The name is a display hint from an untrusted
+   * peer; the dispatcher id is the fact, so we fall back to that.
+   */
+  private peerName(label: string, fallback: string): string {
+    const trimmed = label.trim();
+    if (!trimmed || trimmed.toLowerCase() === 'you') return this.identity.short(fallback);
+    return this.identity.short(trimmed);
   }
 
   private newSessionId(): string {

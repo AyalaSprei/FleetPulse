@@ -43,4 +43,15 @@ describe('DispatcherIdentityService', () => {
     expect(service.label('dispatcher_abc123')).toBe('abc123');
     expect(service.label(null)).toBe('unknown');
   });
+
+  it('gives a short form that reads the same whoever is asking', () => {
+    // label() is viewer-relative and must never reach the wire: broadcasting it
+    // told every peer our name was "you". short() is the safe form.
+    const service = TestBed.inject(DispatcherIdentityService);
+
+    expect(service.short(service.id)).not.toBe('you');
+    expect(service.short(service.id)).toBe(service.id.replace(/^dispatcher_/, ''));
+    expect(service.short('dispatcher_abc123')).toBe('abc123');
+    expect(service.short(null)).toBe('unknown');
+  });
 });

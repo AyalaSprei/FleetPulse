@@ -106,6 +106,19 @@ describe('DispatcherPresenceService', () => {
       expect((register as { name: string }).name).toMatch(/#[0-9a-f]+$/i);
     });
 
+    it('registers under a name that does not depend on who is reading it', () => {
+      // Regression: the name was built with identity.label(), which answers
+      // "you" for our own id. Every client therefore announced itself as "you"
+      // and each peer rendered a second "you" chip next to the real one.
+      socket.opened.next();
+
+      const register = socket.sent.find((m) => m.type === 'register_dispatcher');
+      const name = (register as { name: string }).name;
+
+      expect(name.split('#')[0]).not.toBe('you');
+      expect(name).toContain(myId.replace(/^dispatcher_/, ''));
+    });
+
     it('beacons immediately on connect so peers learn about us', () => {
       socket.sent.length = 0;
       socket.opened.next();
@@ -192,6 +205,30 @@ describe('DispatcherPresenceService', () => {
 
       expect(ids()).toEqual(['dispatcher_carol']);
       expect(service.others()[0].viewingTruckId).toBe('truck_5');
+    });
+
+    it('never displays a peer as "you", even if that is the name they sent', () => {
+      // A tab still running the old build broadcasts the literal name "you".
+      // The name is a hint from an untrusted peer; the id is the fact.
+      socket.emit(joined('dispatcher_bob', 'you#sess1'));
+
+      const bob = service.others().find((peer) => peer.id === 'dispatcher_bob');
+
+      expect(bob?.name).toBe('bob');
+      expect(service.others().some((peer) => peer.name.toLowerCase() === 'you')).toBe(false);
+    });
+
+    it('shows a peer by their short id, not the raw dispatcher_ prefix', () => {
+      socket.emit(joined('dispatcher_bob'));
+
+      expect(service.others()[0].name).toBe('bob');
+    });
+
+    it('names a beacon-discovered peer by their short id', () => {
+      // Beacons carry no name at all, so this is the fallback path.
+      socket.emit(beacon('dispatcher_carol'));
+
+      expect(service.others()[0].name).toBe('carol');
     });
 
     it('never lists ourselves as a peer', () => {

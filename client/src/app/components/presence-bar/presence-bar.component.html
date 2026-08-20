@@ -7,7 +7,12 @@
   </span>
 
   <ul class="presence__list" role="list">
-    <li class="chip chip--me" [title]="'You' + (myViewingName() ? ' — viewing ' + myViewingName() : '')">
+    <li
+      class="chip chip--me"
+      [title]="
+        'You (' + myLabel + ')' + (myViewingName() ? ' — viewing ' + myViewingName() : '')
+      "
+    >
       <span class="chip__avatar">{{ initials(myLabel) }}</span>
       <span class="chip__name">you</span>
       @if (myViewingName(); as truck) {
