@@ -298,9 +298,8 @@ direction only — live always wins.
   button is a third way to change selection and would otherwise have left other dispatchers seeing
   us on a truck we had left.
 
-### Status — Phase 4 is not finished
+### Build passes. Suite is **140 tests across 9 files**, up from 99: `sparkline.spec.ts` (23) and
 
-Build passes. Suite is **140 tests across 9 files**, up from 99: `sparkline.spec.ts` (23) and
 `telemetry-history.spec.ts` (18). No existing test was changed.
 
 Still outstanding:
@@ -314,3 +313,29 @@ Still outstanding:
 - **Bundle is 3.17 kB over the 500 kB warning budget** (503.17 kB; baseline was 490.06 kB). Not an
   error, and `@defer` already recovered 25 kB of it. `vehicle-detail.component.css` is over the 4 kB
   per-component style budget; `dashboard.component.css` was already over that budget before Phase 4.
+
+### Phase 5 : verifying required test coverage
+
+* **Prompt:** "Ensure the tests in this list exist and run: GPS batch processing logic; out-of-order
+  timestamp handling; fuel sensor anomaly detection (distinguish real 0% from glitch); speed sensor
+  anomaly (999 km/h holding); optimistic locking / conflict resolution flow; dispatcher presence
+  (including ghost handling). Minimum 8 meaningful test cases. Write me which cases you have."
+* **What it did:** Mapped the existing suite against the six required areas, then ran it with
+  per-category output rather than reporting only the total, so each area's pass/fail is verifiable
+  on its own.
+* **Result — all six areas exist and pass (140/140 tests, 9 files):**
+  1. GPS batch processing — 27 tests (collapses a 30-reading batch to one position, always the
+     newest fix regardless of arrival order, never regresses truck position in time).
+  2. Out-of-order timestamps — 4 tests.
+  3. Fuel sensor anomaly detection — holds the last trusted level instead of showing a false 0%,
+     rejects a physically impossible drop, still raises a genuine low-fuel alert after 3 consecutive
+     trusted low readings.
+  4. Speed sensor anomaly (999 km/h) — 6 tests, including that position and fuel from the same
+     reading are still applied even while speed is held.
+  5. Optimistic locking / conflict resolution — 10 tests, including that no actor is invented for
+     the two 409 response types that name nobody.
+  6. Dispatcher presence — 27 tests (7 ghost-specific: beacon-after-leave recovery, no false removal
+     when a reconnect beats a delayed leave, duplicate/unknown leave events are no-ops).
+* **Note:** This confirms coverage of the assignment's required test categories specifically; it
+  does not change the outstanding items already listed above (`AlertService`/`VehicleDetailStore`
+  specs, the app never having been run visually, and the bundle size overa
