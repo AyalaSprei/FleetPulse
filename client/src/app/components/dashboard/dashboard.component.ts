@@ -3,8 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { FleetMapComponent } from '../fleet-map/fleet-map.component';
 import { TruckListComponent } from '../truck-list/truck-list.component';
 import { RouteManagerComponent } from '../route-manager/route-manager.component';
+import { PresenceBarComponent } from '../presence-bar/presence-bar.component';
 import { FleetStore } from '../../services/fleet.store';
 import { RouteStore } from '../../services/route.store';
+import { DispatcherPresenceService } from '../../services/dispatcher-presence.service';
 import { ConnectionState } from '../../models/telemetry.model';
 
 const CONNECTION_LABELS: Record<ConnectionState, string> = {
@@ -23,7 +25,13 @@ const CONNECTION_LABELS: Record<ConnectionState, string> = {
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [DecimalPipe, FleetMapComponent, TruckListComponent, RouteManagerComponent],
+  imports: [
+    DecimalPipe,
+    FleetMapComponent,
+    TruckListComponent,
+    RouteManagerComponent,
+    PresenceBarComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
@@ -31,9 +39,11 @@ const CONNECTION_LABELS: Record<ConnectionState, string> = {
 export class DashboardComponent implements OnInit {
   private readonly store = inject(FleetStore);
   private readonly routes = inject(RouteStore);
+  private readonly presence = inject(DispatcherPresenceService);
 
   readonly panel = signal<'fleet' | 'routes'>('fleet');
   readonly openRouteCount = computed(() => this.routes.openRoutes().length);
+  readonly viewersByTruck = this.presence.viewersByTruck;
 
   readonly trucks = this.store.trucks;
   readonly summary = this.store.summary;
@@ -63,6 +73,7 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.store.start();
     this.routes.start();
+    this.presence.connect();
   }
 
   showPanel(panel: 'fleet' | 'routes'): void {
@@ -72,6 +83,8 @@ export class DashboardComponent implements OnInit {
   onSelect(truckId: string): void {
     // Clicking the selected truck again clears the selection.
     this.selectedTruckId.update((current) => (current === truckId ? null : truckId));
+    // Tell the other dispatchers what we are looking at.
+    this.presence.setViewing(this.selectedTruckId());
   }
 
   retry(): void {

@@ -99,6 +99,27 @@
   background: var(--fp-maintenance);
 }
 
+.viewers {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  cursor: help;
+}
+
+.viewers__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fp-accent) 30%, transparent);
+  border: 1px solid var(--fp-accent);
+  color: var(--fp-text);
+  font-size: 8px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
 .truck-card__metrics {
   grid-area: metrics;
   display: flex;

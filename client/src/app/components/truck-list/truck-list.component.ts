@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TruckView } from '../../models/truck.model';
+import { DispatcherPresence } from '../../models/presence.model';
 
 /**
  * Roster panel. Presentational only — it receives already-cleaned data and is
@@ -17,6 +18,8 @@ export class TruckListComponent {
   readonly trucks = input.required<TruckView[]>();
   readonly selectedTruckId = input<string | null>(null);
   readonly now = input.required<number>();
+  /** Other dispatchers currently viewing each truck, keyed by truckId. */
+  readonly viewersByTruck = input<ReadonlyMap<string, DispatcherPresence[]>>(new Map());
 
   readonly truckSelected = output<string>();
 
@@ -51,6 +54,15 @@ export class TruckListComponent {
     const seconds = Math.max(0, Math.round((this.now() - truck.lastAppliedAt) / 1000));
     if (seconds < 60) return `${seconds}s ago`;
     return `${Math.floor(seconds / 60)}m ago`;
+  }
+
+  viewers(truckId: string): DispatcherPresence[] {
+    return this.viewersByTruck().get(truckId) ?? [];
+  }
+
+  viewerTitle(truckId: string): string {
+    const names = this.viewers(truckId).map((viewer) => viewer.name);
+    return names.length ? `Also viewing: ${names.join(', ')}` : '';
   }
 
   select(truckId: string): void {

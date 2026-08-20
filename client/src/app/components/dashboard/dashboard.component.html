@@ -4,6 +4,8 @@
     <span class="topbar__subtitle">Dispatcher console</span>
   </div>
 
+  <app-presence-bar class="topbar__presence" [trucks]="trucks()" />
+
   <div class="topbar__status">
     <span class="conn" [class]="'conn--' + connectionState()">
       <span class="conn__dot"></span>
@@ -110,6 +112,7 @@
         [trucks]="trucks()"
         [selectedTruckId]="selectedTruckId()"
         [now]="now()"
+        [viewersByTruck]="viewersByTruck()"
         (truckSelected)="onSelect($event)"
       />
     } @else {

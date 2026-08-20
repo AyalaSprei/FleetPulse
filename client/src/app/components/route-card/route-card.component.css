@@ -23,11 +23,31 @@
   pointer-events: none;
 }
 
+/* Flashed when the change arrived over the WebSocket rather than from us. */
+.route--remote {
+  border-left-color: var(--fp-warn);
+}
+
+.live {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fp-warn);
+  border: 1px solid color-mix(in srgb, var(--fp-warn) 50%, transparent);
+  border-radius: 999px;
+  padding: 0 6px;
+  cursor: help;
+}
+
 .route__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+
+.route__head .badge {
+  margin-left: auto;
 }
 
 .route__dest {

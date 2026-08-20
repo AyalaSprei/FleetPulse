@@ -33,10 +33,18 @@
   color: var(--fp-text-dim);
 }
 
+.topbar__presence {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
 .topbar__status {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: none;
 }
 
 .conn {

@@ -1,0 +1,51 @@
+<div class="presence" [class.presence--offline]="connection() !== 'open'">
+  <span
+    class="presence__count"
+    [title]="'Dispatchers currently proving they are here via presence beacons'"
+  >
+    {{ totalActive() }} online
+  </span>
+
+  <ul class="presence__list" role="list">
+    <li class="chip chip--me" [title]="'You' + (myViewingName() ? ' — viewing ' + myViewingName() : '')">
+      <span class="chip__avatar">{{ initials(myLabel) }}</span>
+      <span class="chip__name">you</span>
+      @if (myViewingName(); as truck) {
+        <span class="chip__viewing">{{ truck }}</span>
+      }
+    </li>
+
+    @for (dispatcher of others(); track dispatcher.id) {
+      <li
+        class="chip"
+        [class.chip--leaving]="dispatcher.unconfirmedSince !== null"
+        [title]="
+          dispatcher.unconfirmedSince !== null
+            ? 'Reported as left — waiting for a beacon to confirm or restore them'
+            : dispatcher.id
+        "
+      >
+        <span class="chip__avatar">{{ initials(dispatcher.name) }}</span>
+        <span class="chip__name">{{ dispatcher.name }}</span>
+        @if (truckName(dispatcher.viewingTruckId); as truck) {
+          <span class="chip__viewing">{{ truck }}</span>
+        }
+      </li>
+    }
+
+    @if (unidentified() > 0) {
+      <li
+        class="chip chip--unknown"
+        [title]="
+          'Counted by the server but not yet heard from — clears within one beacon round trip'
+        "
+      >
+        +{{ unidentified() }} syncing…
+      </li>
+    }
+  </ul>
+
+  @if (connection() !== 'open') {
+    <span class="presence__state">{{ connection() }}</span>
+  }
+</div>

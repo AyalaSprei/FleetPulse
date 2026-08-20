@@ -13,6 +13,15 @@
           <span class="status-dot" [class]="'status-dot--' + truck.status"></span>
           <span class="truck-card__name">{{ truck.name }}</span>
           <span class="truck-card__status">{{ truck.status }}</span>
+
+          <!-- Collaborative cursor: other dispatchers looking at this truck. -->
+          @if (viewers(truck.id).length > 0) {
+            <span class="viewers" [title]="viewerTitle(truck.id)">
+              @for (viewer of viewers(truck.id); track viewer.id) {
+                <span class="viewers__dot">{{ viewer.name.slice(0, 2).toUpperCase() }}</span>
+              }
+            </span>
+          }
         </span>
 
         <span class="truck-card__metrics">

@@ -99,6 +99,7 @@
       [truckName]="truckName(route.truckId)"
       [reassignTargets]="reassignTargets(route.truckId)"
       [busy]="isBusy(route.id)"
+      [remotelyChanged]="isRemotelyChanged(route.id)"
       (statusChange)="onStatusChange($event)"
       (reassign)="onReassign($event)"
     />

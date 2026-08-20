@@ -35,6 +35,8 @@ export class RouteCardComponent {
   readonly truckName = input.required<string>();
   readonly reassignTargets = input.required<TruckView[]>();
   readonly busy = input(false);
+  /** Another dispatcher just changed this route (arrived over the WebSocket). */
+  readonly remotelyChanged = input(false);
 
   readonly statusChange = output<StatusChangeRequest>();
   readonly reassign = output<ReassignRequest>();

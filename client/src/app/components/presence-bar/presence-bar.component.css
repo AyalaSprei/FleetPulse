@@ -1,0 +1,118 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.presence {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.presence--offline {
+  opacity: 0.6;
+}
+
+.presence__count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fp-text-dim);
+  white-space: nowrap;
+  cursor: help;
+}
+
+.presence__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: none;
+}
+
+.presence__list::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 3px;
+  border-radius: 999px;
+  border: 1px solid var(--fp-border);
+  background: var(--fp-surface);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.chip__avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fp-border);
+  color: var(--fp-text);
+  font-size: 9px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.chip--me {
+  border-color: var(--fp-accent);
+}
+
+.chip--me .chip__avatar {
+  background: var(--fp-accent);
+  color: #0b1220;
+}
+
+.chip__name {
+  font-weight: 600;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* What they are looking at — the collaborative cursor. */
+.chip__viewing {
+  color: var(--fp-text-dim);
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 1px solid var(--fp-border);
+  padding-left: 6px;
+}
+
+.chip__viewing::before {
+  content: '👁 ';
+  opacity: 0.7;
+}
+
+/* Reported as left, but we withheld the removal — see ghost handling. */
+.chip--leaving {
+  border-style: dashed;
+  opacity: 0.7;
+  cursor: help;
+}
+
+.chip--unknown {
+  color: var(--fp-text-dim);
+  font-style: italic;
+  padding-left: 9px;
+  cursor: help;
+}
+
+.presence__state {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fp-warn);
+  white-space: nowrap;
+}

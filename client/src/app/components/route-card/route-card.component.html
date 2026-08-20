@@ -1,6 +1,14 @@
-<article class="route" [class.route--closed]="!isOpen()" [class.route--busy]="busy()">
+<article
+  class="route"
+  [class.route--closed]="!isOpen()"
+  [class.route--busy]="busy()"
+  [class.route--remote]="remotelyChanged()"
+>
   <header class="route__head">
     <span class="route__dest">{{ route().destination }}</span>
+    @if (remotelyChanged()) {
+      <span class="live" title="Just updated by another dispatcher">live</span>
+    }
     <span class="badge" [class]="'badge--' + route().status">{{ route().status }}</span>
   </header>
 

@@ -3,6 +3,17 @@ import { Injectable } from '@angular/core';
 const STORAGE_KEY = 'fleetpulse.dispatcherId';
 
 /**
+ * sessionStorage, NOT localStorage — this is per browser *tab*.
+ *
+ * localStorage is shared across every tab of a profile, so two dispatcher tabs
+ * would receive the same id, each would filter the other out as itself, and the
+ * server's `dispatchers` map would hold one entry for both. A tab is a
+ * dispatcher; sessionStorage still survives a reload, so route attribution
+ * (`assignedBy` / `lastModifiedBy`) stays stable.
+ */
+const storage = (): Storage => sessionStorage;
+
+/**
  * This browser's dispatcher identity. Every write endpoint requires an
  * `X-Dispatcher-Id` header (401 without it), and the server echoes it back as
  * `assignedBy` / `lastModifiedBy`, which is how the audit line on a route card
@@ -28,11 +39,11 @@ export class DispatcherIdentityService {
 
   private restoreOrCreate(): string {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = storage().getItem(STORAGE_KEY);
       if (stored) return stored;
 
       const created = `dispatcher_${crypto.randomUUID().slice(0, 8)}`;
-      localStorage.setItem(STORAGE_KEY, created);
+      storage().setItem(STORAGE_KEY, created);
       return created;
     } catch {
       // Private mode / storage disabled — fall back to a session-only identity.

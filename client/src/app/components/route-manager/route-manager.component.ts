@@ -51,6 +51,10 @@ export class RouteManagerComponent {
     return this.store.isBusy(routeId);
   }
 
+  isRemotelyChanged(routeId: string): boolean {
+    return this.store.isRemotelyChanged(routeId);
+  }
+
   who(actor: string | null): string {
     return this.identity.label(actor);
   }

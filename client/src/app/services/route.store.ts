@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { RouteApiService, toRouteConflict } from './route-api.service';
 import { FleetStore } from './fleet.store';
+import { FleetSocketService } from './fleet-socket.service';
 import {
   CreateRouteInput,
   isRouteOpen,
@@ -11,8 +12,11 @@ import {
   UpdateRouteInput,
 } from '../models/route.model';
 
-/** Routes change through other dispatchers too, so re-read them periodically. */
-const ROUTES_REFRESH_MS = 10_000;
+/**
+ * Fallback poll. Route changes normally arrive over the WebSocket, so this only
+ * has to cover a dropped socket — hence the long interval.
+ */
+const ROUTES_REFRESH_MS = 30_000;
 
 /**
  * Route state and write operations.
@@ -25,12 +29,14 @@ const ROUTES_REFRESH_MS = 10_000;
 export class RouteStore {
   private readonly api = inject(RouteApiService);
   private readonly fleet = inject(FleetStore);
+  private readonly socket = inject(FleetSocketService);
 
   private readonly _routes = signal<Route[]>([]);
   private readonly _conflict = signal<RouteConflict | null>(null);
   private readonly _error = signal<string | null>(null);
   private readonly _busy = signal<ReadonlySet<string>>(new Set());
   private readonly _creating = signal(false);
+  private readonly _remotelyChanged = signal<ReadonlySet<string>>(new Set());
 
   readonly routes = this._routes.asReadonly();
   readonly conflict = this._conflict.asReadonly();
@@ -58,10 +64,55 @@ export class RouteStore {
   constructor() {
     const poll = setInterval(() => this.refresh(), ROUTES_REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(poll));
+
+    // Live updates from other dispatchers. The server broadcasts the full route
+    // object, so we merge it directly instead of re-fetching the whole list.
+    this.socket.messages.subscribe((message) => {
+      switch (message.type) {
+        case 'route_assigned':
+        case 'route_updated':
+        case 'route_reassigned':
+          this.upsert(message.route);
+          this.noteRemoteChange(message.route.id);
+          // Assignment and completion both change truck status/currentRouteId.
+          this.fleet.refresh(true);
+          break;
+
+        case 'fleet_reset':
+          this._routes.set([]);
+          this.fleet.refresh(true);
+          break;
+
+        default:
+          break;
+      }
+    });
   }
 
   isBusy(routeId: string): boolean {
     return this._busy().has(routeId);
+  }
+
+  /** True briefly after another dispatcher changed this route, so the card can flag it. */
+  isRemotelyChanged(routeId: string): boolean {
+    return this._remotelyChanged().has(routeId);
+  }
+
+  /**
+   * Marks a route as just-changed-by-someone-else. Skipped while we have an
+   * in-flight write of our own, so our own broadcast does not flash at us.
+   */
+  private noteRemoteChange(routeId: string): void {
+    if (this.isBusy(routeId) || this._creating()) return;
+
+    this._remotelyChanged.update((current) => new Set(current).add(routeId));
+    setTimeout(() => {
+      this._remotelyChanged.update((current) => {
+        const next = new Set(current);
+        next.delete(routeId);
+        return next;
+      });
+    }, 6_000);
   }
 
   truckName(truckId: string): string {
