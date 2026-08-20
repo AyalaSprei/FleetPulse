@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  /* The metric sets this; the chart just consumes it. */
+  --spark-color: var(--fp-accent);
+}
+
+.spark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.spark__area {
+  fill: color-mix(in srgb, var(--spark-color) 16%, transparent);
+  stroke: none;
+}
+
+.spark__line {
+  fill: none;
+  stroke: var(--spark-color);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* preserveAspectRatio="none" stretches the viewBox; without this the stroke
+     would be stretched with it and read thicker horizontally than vertically. */
+  vector-effect: non-scaling-stroke;
+}
+
+/* Held or backfilled: a real value, but not one measured at this instant. */
+.spark__line--held {
+  stroke-dasharray: 3 3;
+  opacity: 0.75;
+}
+
+.spark__head {
+  fill: var(--spark-color);
+  stroke: var(--fp-surface);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}

@@ -31,6 +31,22 @@ export interface FleetResponse {
 }
 
 /**
+ * Response of `GET /api/fleet/:truckId` — the whole truck object, which the
+ * list endpoint deliberately trims (`server.js:195-200`).
+ *
+ * This is the only endpoint carrying `mileage`, and it is used for nothing
+ * else. Its speed/fuel/engineTemp are the simulator's *internal* values, so
+ * they never carry the injected 999 km/h or the fuel-0 glitch — reading live
+ * metrics from here would quietly show a different number than the truck list
+ * beside it. Live values come from the pipeline; this supplies the odometer.
+ */
+export interface TruckDetail extends FleetTruck {
+  /** Set once in `initFleet()` and never incremented by the simulator. */
+  mileage: number;
+  lastUpdate: number;
+}
+
+/**
  * Why a sensor value is not trustworthy.
  * `null` reason means the value is good.
  */

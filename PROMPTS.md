@@ -160,5 +160,140 @@ self/other comparison. Suite total: 99.
 - Presence names are dispatcher ids; `register_dispatcher` accepts a `name` the UI never collects.
 - Reassign still has no `If-Match` (carried over from Phase 2).
 
+## Phase 4: Vehicle Detail Panel
+- **Goal:** Click a truck and see its telemetry in depth — speed, fuel, engine temp and mileage as
+  live gauges and charts — alongside its assigned route, with a channel to send that truck an alert.
+- **Demands:**
+  1. Click a truck to see detailed telemetry: speed, fuel, engine temp, mileage
+  2. Show speed/fuel/temp as live-updating charts or gauges
+  3. Send alerts to specific trucks
+  4. Show assigned route detail
+- **Prompt:** "We are now in phase 4. Read only PROMPTS.md and server.js first. Vehicle Detail
+  Panel: click a truck to see detailed telemetry (speed, fuel, engine temp, mileage); show
+  speed/fuel/temp as live-updating charts or gauges; send alerts to specific trucks; show assigned
+  route detail. Can you do this, or do you need more?" Followed by: "explain in your own words what
+  you think is the main problem you found in server.js and how you plan to approach the solution
+  without breaking what works", then approval to proceed with hand-rolled SVG for the graphs.
+- **Critical Evaluation:**
+  - The AI was stopped before writing any code and made to state the core problem first. This was
+    the right order: the problem it found reframed the whole phase (below), and the plan that came
+    out of it is not the plan it would have written from the demand list alone.
+  - **Rejected a charting library.** Chart.js and ngx-charts were both offered; hand-rolled SVG was
+    chosen. The surface is three sparklines and three dials, and keeping it as pure functions means
+    the scaling, the gap handling and the held-value styling are unit-testable instead of hidden
+    inside a library's canvas. 41 tests now cover geometry and buffering that a library would have
+    made untestable.
+  - **A wrong assumption was caught before it shipped.** The AI first assumed `GET /api/fleet/:id`
+    was a quirk risk. It is the opposite: the endpoint returns the simulator's *internal* state, so
+    it never carries the injected 999 km/h or the fuel-0 — those exist only in `sendTelemetrySSE`.
+    That makes it clean for `mileage` but *wrong* for live metrics, because reading speed from there
+    would show a different number than the truck list two panels away. It is now a mileage-only
+    fetch, with the reason recorded on the `TruckDetail` model.
+  - **A test caught a wrong test, not wrong code.** The first version of the held-value assertion
+    expected solid segments in a 3-point series with one held point in the middle. Every segment
+    touches that point, so there are none. The behaviour was right — a transition *into* or *out of*
+    a sensor fault was not measured either — and the rule is now pinned by its own test.
+  - **`@angular/forms` was pulled in for one text input and removed again.** It cost 38 kB and the
+    rest of the app, including the larger create-route form, uses plain event bindings. The alert
+    composer now matches.
+  - The detail panel is behind `@defer`, so the charts, gauges and alert composer stay out of the
+    initial bundle until a truck is actually clicked.
+
+### The main problem: the server has no memory, and Phase 4 asks us to draw the past
+Nothing stores telemetry. `sendTelemetrySSE` computes readings on the fly and writes them to the
+socket; `simulateTrucks` mutates trucks in place. There is no buffer, no log, no array of samples
+anywhere in the process.
+
+So `GET /api/telemetry/history/:truckId` is **not a history endpoint — it is a history-shaped
+generator**. It loops `i` from `limit` down to 1 and invents each point from the truck's *current*
+values: `speed ± 20` random, `fuel + i*0.02`, location scattered by up to `±0.001 * i` degrees
+(±3 km at `i = 60`). Call it twice and you get two different pasts for the same truck. The only
+thing it honestly encodes is fuel decreasing toward now.
+
+This is an absence, not a bug, so it cannot be routed around — only designed for:
+
+- **The client owns the history.** A bounded per-truck ring buffer (150 samples) fed by the live
+  stream is the only real record that will ever exist.
+- **The endpoint is a one-time cosmetic seed** so a freshly opened chart is not blank. It is never
+  re-fetched. Re-fetching would rewrite the past *under the dispatcher*, which is worse than an
+  empty chart.
+- **Seed points are prepend-only and drawn dashed.** They may fill in before the oldest real
+  measurement, never displace one, and they are visibly labelled as synthetic with a count
+  (`N measured · M backfilled`) rather than blended into the line.
+
+### What Phase 1 already solved, and how not to undo it
+The pipeline is the thing worth protecting, and two of its guarantees come for free here — but only
+if the samples are keyed correctly.
+
+`TruckTelemetry.lastReadingAt` only ever moves forward (the out-of-order gate in `applyReading`),
+and `applyBatch` has already collapsed a 10–30 fix GPS burst into a single fix. **Sampling the chart
+on `lastReadingAt` inherits both fixes; sampling on a wall-clock timer would throw both away** —
+quirk 5 would replot backdated frames as if they had just happened, and quirk 1 would spike the
+chart with 30 points for one truck.
+
+The third guarantee had to be carried forward deliberately rather than inherited. Feeding the chart
+from the raw SSE stream would re-import the quirks the pipeline exists to catch: truck_7 would spike
+to 999 km/h on the graph while the truck list beside it shows the held value. So the panel consumes
+the *sanitized* state — and records both the held value and the fact that it was held, so the chart
+can plot the trusted number while marking that span as not-measured. One number for a truck's speed
+everywhere on screen.
+
+The remaining risk was the **seam** where backfill meets live: the seed is stamped
+`Date.now() - i*2000` at request time while live readings keep arriving during the fetch, and quirk
+5 backdates ~10% of readings by 3–8s, so the two sets overlap. `mergeSeed` resolves it in one
+direction only — live always wins.
+
+### Known server gaps carried into Phase 4
+- **Mileage is frozen.** `simulateTrucks` updates speed, location, fuel, temp and `lastUpdate` —
+  never `mileage`. It is set once in `initFleet()` and never incremented for the server's lifetime.
+  It is also absent from `GET /api/fleet`, so it needs its own per-truck fetch. Rendered as a
+  labelled odometer *snapshot*, not as a live counter, because a live counter would be a lie.
+- **Alerts are fire-and-forget.** The handler builds the alert, broadcasts it and returns it. There
+  is no collection, no `GET`, no replay. The log is therefore session-local — lost on reload,
+  invisible to a tab that connects later — and the UI says so instead of implying durability.
+- **`acknowledged` is a dead field.** Hard-coded `false`, with no endpoint that can ever flip it.
+  There is deliberately no acknowledge control; it would be decoration.
+- **`truck_alert` is not sender-excluded.** Unlike every dispatcher event, `broadcastWS` is called
+  with no `excludeWs` (`server.js:379`), so we receive our own alerts. The 201 response and the
+  broadcast are the same alert and both go through one idempotent `record()` keyed on `alert.id`.
+- **The alert endpoint validates nothing.** `severity` is free text and `X-Dispatcher-Id` is not
+  required here (no 401, unlike the route endpoints), so `sentBy` can come back `undefined`. The
+  info/warning/critical vocabulary is the client's, and an unattributed alert says
+  *"not reported by server"* rather than inventing an actor — the same rule as the Phase 2 409s.
+- Reassign still has no `If-Match` (carried over from Phase 2, unchanged).
+
+### Files changed
+- New pure modules: `services/sparkline.ts` (scales, path geometry, gauge arcs),
+  `services/telemetry-history.ts` (sampling, bounded buffer, seed merge).
+- New services: `services/vehicle-detail.store.ts`, `services/alert.service.ts`,
+  `services/alert-api.service.ts`.
+- New components: `components/vehicle-detail/*`, `components/sparkline/*`,
+  `components/gauge/*`, `components/alert-panel/*`.
+- New models: `models/alert.model.ts`; `TruckDetail` added to `truck.model.ts`;
+  `HistoryPoint`/`HistoryResponse` added to `telemetry.model.ts`;
+  `presence.model.ts` now reuses `TruckAlert` instead of redeclaring it inline.
+- Modified: `fleet-api.service.ts` (`loadTruck`, `loadHistory` — neither retried, as only
+  `/api/fleet` has the 503 quirk), `dashboard.component.*` (selection moved into the store,
+  deferred detail column, three-column layout with two breakpoints).
+- Selection moved from `DashboardComponent` to `VehicleDetailStore` so the map, roster, panel and
+  presence beacon read one value. `setViewing` is announced from the store: the panel's own close
+  button is a third way to change selection and would otherwise have left other dispatchers seeing
+  us on a truck we had left.
+
+### Status — Phase 4 is not finished
+Build passes. Suite is **140 tests across 9 files**, up from 99: `sparkline.spec.ts` (23) and
+`telemetry-history.spec.ts` (18). No existing test was changed.
+
+Still outstanding:
+- **No specs for `AlertService` or `VehicleDetailStore`.** The dedupe-on-echo path, the
+  seed-once-per-truck rule and the `fleet_reset` clear are all asserted only by reading the code.
+  These are the two highest-value specs left and they are exactly the kind of thing that found real
+  bugs in Phase 3.
+- **The app has never been run.** Everything so far is compile-and-unit-test verified only; no
+  gauge, chart, drawer layout or alert round-trip has been seen on screen.
+- **Bundle is 3.17 kB over the 500 kB warning budget** (503.17 kB; baseline was 490.06 kB). Not an
+  error, and `@defer` already recovered 25 kB of it. `vehicle-detail.component.css` is over the 4 kB
+  per-component style budget; `dashboard.component.css` was already over that budget before Phase 4.
+
 
 

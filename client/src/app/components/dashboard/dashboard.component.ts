@@ -4,9 +4,11 @@ import { FleetMapComponent } from '../fleet-map/fleet-map.component';
 import { TruckListComponent } from '../truck-list/truck-list.component';
 import { RouteManagerComponent } from '../route-manager/route-manager.component';
 import { PresenceBarComponent } from '../presence-bar/presence-bar.component';
+import { VehicleDetailComponent } from '../vehicle-detail/vehicle-detail.component';
 import { FleetStore } from '../../services/fleet.store';
 import { RouteStore } from '../../services/route.store';
 import { DispatcherPresenceService } from '../../services/dispatcher-presence.service';
+import { VehicleDetailStore } from '../../services/vehicle-detail.store';
 import { ConnectionState } from '../../models/telemetry.model';
 
 const CONNECTION_LABELS: Record<ConnectionState, string> = {
@@ -31,6 +33,7 @@ const CONNECTION_LABELS: Record<ConnectionState, string> = {
     TruckListComponent,
     RouteManagerComponent,
     PresenceBarComponent,
+    VehicleDetailComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.component.html',
@@ -40,6 +43,7 @@ export class DashboardComponent implements OnInit {
   private readonly store = inject(FleetStore);
   private readonly routes = inject(RouteStore);
   private readonly presence = inject(DispatcherPresenceService);
+  private readonly detail = inject(VehicleDetailStore);
 
   readonly panel = signal<'fleet' | 'routes'>('fleet');
   readonly openRouteCount = computed(() => this.routes.openRoutes().length);
@@ -54,7 +58,11 @@ export class DashboardComponent implements OnInit {
   readonly telemetryStats = this.store.telemetryStats;
   readonly telemetryError = this.store.telemetryError;
 
-  readonly selectedTruckId = signal<string | null>(null);
+  /**
+   * Owned by VehicleDetailStore so the map, the roster, the detail panel and the
+   * presence beacon all read one value rather than four copies of it.
+   */
+  readonly selectedTruckId = this.detail.selectedTruckId;
 
   readonly connectionLabel = computed(() => CONNECTION_LABELS[this.store.connection()]);
   readonly connectionState = this.store.connection;
@@ -81,10 +89,9 @@ export class DashboardComponent implements OnInit {
   }
 
   onSelect(truckId: string): void {
-    // Clicking the selected truck again clears the selection.
-    this.selectedTruckId.update((current) => (current === truckId ? null : truckId));
-    // Tell the other dispatchers what we are looking at.
-    this.presence.setViewing(this.selectedTruckId());
+    // Clicking the selected truck again clears the selection. The store also
+    // broadcasts the change to the other dispatchers.
+    this.detail.toggle(truckId);
   }
 
   retry(): void {

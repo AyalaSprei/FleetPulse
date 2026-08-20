@@ -1,0 +1,184 @@
+@if (truck(); as truck) {
+  <header class="detail__head">
+    <div class="detail__title">
+      <span class="detail__dot" [class]="'detail__dot--' + truck.status"></span>
+      <h2>{{ truck.name }}</h2>
+      <span class="detail__id">{{ truck.id }}</span>
+    </div>
+    <button type="button" class="detail__close" (click)="close()" aria-label="Close details">
+      ✕
+    </button>
+  </header>
+
+  <p class="detail__meta">
+    <span class="pill pill--{{ truck.status }}">{{ truck.status }}</span>
+    @if (truck.stale) {
+      <span class="pill pill--stale" title="No accepted reading recently">stale</span>
+    }
+    <span class="detail__age">last reading {{ age() }}</span>
+  </p>
+
+  <!-- Live values come from the pipeline, so a faulted sensor shows its last
+       trusted value and says so, exactly as the roster does. -->
+  <section class="gauges" aria-label="Live telemetry">
+    <app-gauge
+      class="tone--{{ speedTone() }}"
+      [value]="truck.speed"
+      [scale]="speedScale()"
+      label="Speed"
+      unit="km/h"
+      [held]="truck.speedFault !== null"
+      [heldTitle]="speedFaultNote() ?? ''"
+    />
+    <app-gauge
+      class="tone--{{ fuelTone() }}"
+      [value]="truck.fuel"
+      [scale]="fuelScale"
+      label="Fuel"
+      unit="%"
+      [held]="truck.fuelFault !== null"
+      [heldTitle]="fuelFaultNote() ?? ''"
+    />
+    <app-gauge
+      class="tone--{{ tempTone() }}"
+      [value]="truck.engineTemp"
+      [scale]="tempScale()"
+      label="Engine"
+      unit="°C"
+    />
+  </section>
+
+  @if (speedFaultNote(); as note) {
+    <p class="fault" role="status">{{ note }}</p>
+  }
+  @if (fuelFaultNote(); as note) {
+    <p class="fault" role="status">{{ note }}</p>
+  }
+  @if (truck.lowFuel) {
+    <p class="fault fault--danger" role="status">
+      Low fuel confirmed by consecutive trusted readings.
+    </p>
+  }
+
+  <section class="charts" aria-label="Telemetry history">
+    @for (chart of charts(); track chart.key) {
+      <figure class="chart chart--{{ chart.tone }}">
+        <figcaption class="chart__caption">
+          <span class="chart__label">{{ chart.label }}</span>
+          <span class="chart__range">
+            {{ chart.scale.min | number: '1.0-0' }}–{{ chart.scale.max | number: '1.0-0' }}
+            {{ chart.unit }}
+          </span>
+        </figcaption>
+        <app-sparkline
+          class="chart__plot"
+          [points]="chart.points"
+          [scale]="chart.scale"
+          [domain]="domain()"
+          [label]="chart.label"
+          [unit]="chart.unit"
+        />
+      </figure>
+    }
+
+    <p class="chart__legend">
+      <span class="legend legend--solid">measured</span>
+      <span class="legend legend--dashed">held or backfilled</span>
+    </p>
+
+    <!-- The counts are shown because the difference matters: only the live
+         samples are a recording of this truck. -->
+    <p class="chart__note">
+      @if (counts().total === 0) {
+        Waiting for the first reading — the chart fills from the live stream.
+      } @else {
+        {{ counts().live }} measured
+        @if (counts().seeded > 0) {
+          · {{ counts().seeded }} backfilled
+        }
+        · {{ chartWindowLabel }} window
+      }
+    </p>
+
+    @if (seedState() === 'loaded' && counts().seeded > 0) {
+      <p class="chart__warning">
+        Backfilled points are synthetic. The server stores no telemetry and generates
+        <code>/api/telemetry/history</code> from the truck's current values on each request, so
+        they are shape, not history. They are fetched once and never refreshed.
+      </p>
+    }
+    @if (seedState() === 'failed') {
+      <p class="chart__note">Backfill unavailable — the chart is filling from the live stream.</p>
+    }
+  </section>
+
+  <section class="odometer" aria-label="Odometer">
+    <div class="odometer__row">
+      <span class="odometer__label">Mileage</span>
+      <span class="odometer__value">
+        @if (detail(); as info) {
+          {{ info.mileage | number: '1.0-0' }} <small>km</small>
+        } @else if (detailLoading()) {
+          loading…
+        } @else {
+          —
+        }
+      </span>
+    </div>
+
+    <!-- Honest about what this number is: the simulator sets mileage once in
+         initFleet() and never increments it, so it is a fixed snapshot, not a
+         live odometer. -->
+    <p class="odometer__note">
+      Snapshot from <code>/api/fleet/{{ truck.id }}</code> — the only endpoint carrying mileage.
+      The simulator never increments it, so it does not tick.
+    </p>
+
+    @if (detailError(); as message) {
+      <p class="fault fault--danger">
+        {{ message }}
+        <button type="button" class="linkish" (click)="refreshDetail()">Retry</button>
+      </p>
+    }
+  </section>
+
+  <section class="route" aria-label="Assigned route">
+    <h3>Assigned route</h3>
+
+    @if (route(); as route) {
+      <dl class="route__grid">
+        <div><dt>Destination</dt><dd>{{ route.destination }}</dd></div>
+        <div><dt>Status</dt><dd><span class="pill pill--route">{{ route.status }}</span></dd></div>
+        <div><dt>Priority</dt><dd>{{ route.priority }}</dd></div>
+        <div><dt>Route</dt><dd>{{ route.id }} · v{{ route._version }}</dd></div>
+      </dl>
+
+      @if (route.notes) {
+        <p class="route__notes">{{ route.notes }}</p>
+      }
+
+      <p class="route__audit">
+        Created by {{ who(route.assignedBy) }}
+        @if (route.reassignedBy) {
+          · reassigned by {{ who(route.reassignedBy) }}
+        }
+        @if (route.lastModifiedBy) {
+          · last changed by {{ who(route.lastModifiedBy) }}
+        }
+      </p>
+
+      <p class="route__hint">Status changes and reassignment live in the Routes tab.</p>
+    } @else if (lastClosedRoute(); as previous) {
+      <p class="route__empty">
+        No active route. Last was {{ previous.destination }} ({{ previous.status }}).
+      </p>
+    } @else {
+      <p class="route__empty">No route assigned.</p>
+    }
+  </section>
+
+  <section class="alerts" aria-label="Alerts">
+    <h3>Alerts</h3>
+    <app-alert-panel [truckId]="truck.id" [truckName]="truck.name" />
+  </section>
+}

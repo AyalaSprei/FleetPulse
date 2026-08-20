@@ -1,0 +1,77 @@
+<form class="composer" (submit)="send($event)">
+  <div class="composer__row">
+    <label class="sr-only" [attr.for]="'alert-message-' + truckId()">
+      Alert message for {{ truckName() }}
+    </label>
+    <input
+      [id]="'alert-message-' + truckId()"
+      class="composer__input"
+      type="text"
+      [attr.maxlength]="maxLength"
+      [value]="message()"
+      (input)="setMessage($event)"
+      [placeholder]="'Message to ' + truckName() + '…'"
+      autocomplete="off"
+    />
+
+    <label class="sr-only" [attr.for]="'alert-severity-' + truckId()">Severity</label>
+    <select
+      [id]="'alert-severity-' + truckId()"
+      class="composer__severity"
+      [value]="severity()"
+      (change)="setSeverity($event)"
+    >
+      @for (level of severities; track level) {
+        <option [value]="level">{{ level }}</option>
+      }
+    </select>
+
+    <button type="submit" class="composer__send" [disabled]="!canSend()">
+      {{ sending() ? 'Sending…' : 'Send' }}
+    </button>
+  </div>
+
+  @if (message().length > 0) {
+    <p class="composer__hint">{{ remaining() }} characters left</p>
+  }
+</form>
+
+@if (error(); as message) {
+  <p class="alert-error" role="alert">
+    {{ message }}
+    <button type="button" class="alert-error__dismiss" (click)="dismissError()">Dismiss</button>
+  </p>
+}
+
+@if (log().length === 0) {
+  <p class="alert-empty">
+    No alerts for this truck yet.
+    <span class="alert-empty__note">
+      The server does not store alerts, so this list only holds what this tab has seen since it
+      connected.
+    </span>
+  </p>
+} @else {
+  <ul class="alert-log">
+    @for (alert of log(); track alert.id) {
+      <li class="alert" [class]="'alert--' + alert.severity">
+        <div class="alert__head">
+          <span class="alert__severity">{{ alert.severity }}</span>
+          <span class="alert__time">{{ alert.timestamp | date: 'HH:mm:ss' }}</span>
+        </div>
+        <p class="alert__message">{{ alert.message }}</p>
+        <p class="alert__by">
+          @if (isMine(alert)) {
+            sent by you
+          } @else {
+            sent by {{ who(alert) }}
+          }
+        </p>
+      </li>
+    }
+  </ul>
+
+  <!-- Stated rather than implied: nothing here survives a reload, and a tab that
+       joins later will never see any of it. -->
+  <p class="alert-note">Session-only — the server keeps no alert history.</p>
+}

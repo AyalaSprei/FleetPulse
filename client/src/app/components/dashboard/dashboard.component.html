@@ -67,7 +67,7 @@
   </div>
 </section>
 
-<main class="layout">
+<main class="layout" [class.layout--detail]="selectedTruckId() !== null">
   <section class="panel panel--map" aria-label="Fleet map">
     <app-fleet-map
       [trucks]="trucks()"
@@ -145,4 +145,15 @@
       </dl>
     </footer>
   </aside>
+
+  <!-- Deferred: the charts, gauges and alert composer are only reachable once a
+       truck is clicked, so they are kept out of the initial bundle. The inner
+       @if still controls visibility — a loaded @defer block does not unrender. -->
+  @defer (when selectedTruckId() !== null) {
+    @if (selectedTruckId() !== null) {
+      <aside class="panel panel--detail" aria-label="Vehicle detail">
+        <app-vehicle-detail />
+      </aside>
+    }
+  }
 </main>

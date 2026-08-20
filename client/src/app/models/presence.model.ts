@@ -1,4 +1,5 @@
 import { Route } from './route.model';
+import { TruckAlert } from './alert.model';
 
 /**
  * WebSocket contract at `/ws` (server.js:434-499 for presence, plus the route
@@ -74,17 +75,10 @@ export interface RouteReassignedMessage {
   timestamp: number;
 }
 
+/** Note: broadcast to *everyone*, sender included — see `alert.model.ts`. */
 export interface TruckAlertMessage {
   type: 'truck_alert';
-  alert: {
-    id: string;
-    truckId: string;
-    message: string;
-    severity: string;
-    sentBy?: string;
-    timestamp: number;
-    acknowledged: boolean;
-  };
+  alert: TruckAlert;
 }
 
 export interface FleetResetMessage {

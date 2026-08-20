@@ -187,6 +187,17 @@
   min-height: 0;
 }
 
+/* The detail drawer is a third column rather than an overlay: the map and the
+   roster stay visible, so fleet context is not traded for truck detail. */
+.layout--detail {
+  grid-template-columns: minmax(0, 1fr) 340px 360px;
+}
+
+.panel--detail {
+  min-height: 0;
+  display: grid;
+}
+
 .panel {
   background: var(--fp-surface);
   border: 1px solid var(--fp-border);
@@ -302,16 +313,46 @@
   font-weight: 600;
 }
 
+/* Below this the three columns stop fitting; drop the roster to a second row
+   and keep the map and the detail panel side by side. */
+@media (max-width: 1400px) {
+  .layout--detail {
+    grid-template-columns: minmax(0, 1fr) 350px;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .layout--detail .panel--side {
+    grid-column: 1;
+  }
+
+  .layout--detail .panel--detail {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
 @media (max-width: 1000px) {
   :host {
     height: auto;
   }
 
-  .layout {
+  .layout,
+  .layout--detail {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .layout--detail .panel--side,
+  .layout--detail .panel--detail {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .panel--map {
     height: 55vh;
+  }
+
+  .panel--detail {
+    max-height: 80vh;
   }
 }

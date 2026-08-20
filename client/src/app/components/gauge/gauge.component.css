@@ -1,0 +1,89 @@
+:host {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 2px 6px;
+  --gauge-color: var(--fp-accent);
+}
+
+:host(.tone--warn) {
+  --gauge-color: var(--fp-warn);
+}
+
+:host(.tone--danger) {
+  --gauge-color: var(--fp-danger);
+}
+
+.gauge {
+  display: block;
+  width: 100%;
+  max-width: 92px;
+  aspect-ratio: 1;
+}
+
+.gauge__track {
+  fill: none;
+  stroke: var(--fp-border);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.gauge__value {
+  fill: none;
+  stroke: var(--gauge-color);
+  stroke-width: 8;
+  stroke-linecap: round;
+  /* Smooths the 2s telemetry cadence without implying values between frames. */
+  transition: d 240ms linear;
+}
+
+.gauge__readout {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.gauge__number {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.gauge__number--empty {
+  color: var(--fp-text-dim);
+}
+
+.gauge__unit {
+  font-size: 10px;
+  color: var(--fp-text-dim);
+}
+
+.gauge__label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fp-text-dim);
+}
+
+.gauge__held {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fp-warn) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fp-warn) 55%, transparent);
+  color: var(--fp-warn);
+  cursor: help;
+}

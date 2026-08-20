@@ -49,6 +49,28 @@ export interface GpsBatchEvent {
 
 export type SseEvent = ConnectedEvent | HeartbeatEvent | TelemetryEvent | GpsBatchEvent;
 
+/**
+ * One point of `GET /api/telemetry/history/:truckId`.
+ *
+ * Despite the name this is not a recording — the server stores no telemetry and
+ * generates every point on request from the truck's *current* values, so two
+ * calls return two different pasts (`server.js:412-432`). Used once as a
+ * cosmetic seed for an empty chart; see `telemetry-history.ts`.
+ */
+export interface HistoryPoint {
+  truckId: string;
+  location: GeoPoint;
+  speed: number;
+  fuel: number;
+  engineTemp: number;
+  timestamp: number;
+}
+
+export interface HistoryResponse {
+  history: HistoryPoint[];
+  count: number;
+}
+
 export type ConnectionState = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed';
 
 /** Counters surfaced in the UI so the data cleaning is visible, not hidden. */

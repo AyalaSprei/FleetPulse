@@ -3,7 +3,9 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Observable, throwError, timer } from 'rxjs';
 import { catchError, map, retry, tap } from 'rxjs/operators';
 import { API_BASE_URL } from './api.config';
-import { FleetResponse, FleetTruck } from '../models/truck.model';
+import { FleetResponse, FleetTruck, TruckDetail } from '../models/truck.model';
+import { HistoryPoint, HistoryResponse } from '../models/telemetry.model';
+import { HISTORY_SEED_LIMIT } from './telemetry-history';
 
 /** `GET /api/fleet` fails with 503 about 15% of the time; it is worth retrying. */
 const MAX_RETRIES = 5;
@@ -97,5 +99,28 @@ export class FleetApiService {
       }),
       map((response: HttpResponse<FleetResponse>) => response.body?.fleet ?? []),
     );
+  }
+
+  /**
+   * One truck, in full. Unlike `/api/fleet` this endpoint has no 503 quirk, so
+   * it is not retried.
+   *
+   * Fetched only for `mileage`, which the list endpoint omits — see `TruckDetail`.
+   */
+  loadTruck(truckId: string): Observable<TruckDetail> {
+    return this.http.get<TruckDetail>(`${this.baseUrl}/api/fleet/${truckId}`);
+  }
+
+  /**
+   * The synthetic backfill for an empty chart. Called **once per truck**: the
+   * server regenerates the "history" from current values on every request, so
+   * calling it again would rewrite the past that is already on screen.
+   */
+  loadHistory(truckId: string, limit = HISTORY_SEED_LIMIT): Observable<HistoryPoint[]> {
+    return this.http
+      .get<HistoryResponse>(`${this.baseUrl}/api/telemetry/history/${truckId}`, {
+        params: { limit: String(limit) },
+      })
+      .pipe(map((response) => response.history ?? []));
   }
 }
