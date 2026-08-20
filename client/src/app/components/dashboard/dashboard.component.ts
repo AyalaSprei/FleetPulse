@@ -97,4 +97,5 @@ export class DashboardComponent implements OnInit {
   retry(): void {
     this.store.refresh();
   }
+  
 }
