@@ -1,11 +1,13 @@
 # AI Usage & Prompts Journal
 
 ## Phase 0: Architectural Planning & Design
+
 - **Goal:** Validate and refine the system architecture, component tree, and data pipeline strategy before writing code.
 - **Prompt:** "I am designing a real-time fleet management dashboard in Angular using standalone components and Signals. I want to separate concerns into 3 services (FleetApiService, TelemetryService, DispatcherPresenceService) and process incoming SSE telemetry through a pure function pipeline for out-of-order GPS and sensor anomalies. Review this architecture and suggest potential edge cases."
 - **Critical Evaluation:** The AI confirmed the 3-service split and suggested adding a sorting buffer for the out-of-order timestamps, which was incorporated into our pipeline design.
 
 ## Phase 1: Fleet Overview + SSE + Truck Map
+
 - **Goal:** Render all 12 trucks with live SSE positions on a Leaflet map, with every server data quirk handled before the data reaches the dispatcher.
 - **Prompt:** "Real-time truck monitoring client in Angular. Read the existing server to match the code exactly. Build fleet overview + SSE connection + basic truck map with Leaflet. Use a separate SSE service (TelemetryService). Handle: GPS batch readings (don't render 30 markers for one truck), out-of-order GPS timestamps, stuck speed sensor on Truck #7 (999 km/h), fuel sensor glitch (0% during braking), and 503 retry on the fleet endpoint respecting Retry-After."
 - **Critical Evaluation:**
@@ -15,6 +17,7 @@
   - Added a two-part guard for the fuel glitch (reject the impossible sample *and* require 3 consecutive trusted readings before alerting); rejecting the sample alone would still have let a sustained glitch raise a false alarm.
 
 ### Known fixture artifact: trucks positioned in the sea
+
 About 5 of the 12 trucks render in the Mediterranean. This is **correct client behaviour** — the
 simulator, not the client, puts them there:
 
@@ -36,6 +39,7 @@ pipeline's contract. We hold back a bad *speed* reading and label it a fault; si
 truck* would feed the dispatcher a position that was never measured.
 
 ## Phase 2: Route Management, Optimistic Locking & Conflicts
+
 - **Goal:** Let dispatchers create, advance, and reassign routes safely while several of them work the same fleet — detect collisions instead of silently overwriting, and show who caused them.
 - **Prompt:** "We are moving to phase 2, complete this list of demands: create new routes with truck assignment; update route status (assigned → in-progress → completed / cancelled); handle 409 conflicts gracefully — show the dispatcher WHO made the conflicting change; implement optimistic locking via If-Match header with route version; reassign routes between trucks; show route history / audit log."
 - **Critical Evaluation:**
@@ -47,11 +51,13 @@ truck* would feed the dispatcher a position that was never measured.
   - Status transitions are enforced client-side (`NEXT_ROUTE_STATUSES`) because the server accepts any status string it is given.
 
 ### Known server gaps carried into Phase 2
+
 - **Reassign is not version-guarded.** `PUT /api/routes/:id/reassign` never reads `If-Match`; it only checks that the target truck is free and not in maintenance. Reassign is therefore last-write-wins. Not fixable client-side without modifying `server.js`.
 - **Audit history is inherently partial.** Each `*By` field holds only the most recent actor, so a route can name at most three people no matter how many times it changed. The card compares that against `_version - 1` and states how many earlier changes exist with no recorded editor, rather than presenting an incomplete timeline as complete.
 - **A failed `If-Match` returns 409, not 412.** RFC 9110 specifies 412 Precondition Failed. The client accepts 409 because that is what this server sends.
 
 ## Phase 3: Dispatcher Presence over WebSocket
+
 - **Goal:** Register over WS, show who else is on the board and which truck each of them is viewing, and survive the server's delayed "ghost" departures. Route broadcasts on the same socket were added so Phase 2 stops relying on polling.
 - **Prompt:** "Dispatcher Presence: register as a dispatcher via WebSocket; show other active dispatchers; show which truck each dispatcher is currently viewing (collaborative cursor); handle ghost presence — if a dispatcher leaves but the event is delayed, the UI shouldn't break when the leave event finally arrives. Verify the actual implementation before making assumptions, and inspect only the files relevant to Phase 3."
 - **Critical Evaluation:**
@@ -62,6 +68,7 @@ truck* would feed the dispatcher a position that was never measured.
   - **A test found a real bug.** `applyViewing` preserved `leaveSeenAt`, so a dispatcher who was ghost-flagged and then demonstrably active again stayed rendered as "leaving" permanently. Fixed: any activity clears a withheld departure.
 
 ### Constraint: the server never replays the roster
+
 `broadcastWS` excludes the sender, and nothing sends the existing dispatcher list to a new
 connection. Identities are therefore *discovered* — only from `dispatcher_joined` and
 `dispatcher_viewing` events that fire after we connect. Anyone who connected earlier stays
@@ -72,6 +79,7 @@ bar shows `N online` from the server and lists `+M not yet identified` for the g
 silently under-reporting.
 
 ### Constraint: `dispatcher_left` timestamps cannot identify a ghost
+
 20% of departures are delayed 10s (`server.js:478-487`), and the payload is stamped with
 `Date.now()` **when the delayed event fires**, not when the socket closed. A dispatcher who
 reconnects during those 10s therefore has a join that is *older* than the stale leave — so
@@ -84,6 +92,7 @@ comes first — further activity (cancels it) or continued silence (confirms it)
 withheld leaves is shown in the presence bar.
 
 ### APIs / models discovered
+
 - `register_dispatcher` → server replies `registered` to the sender only; the `dispatcher_joined`
   broadcast goes to everyone *else*. We never see our own events, so local state is authoritative
   for our own presence.
@@ -94,6 +103,7 @@ withheld leaves is shown in the presence bar.
   object**, so the store merges them directly instead of re-fetching. `fleet_reset` clears routes.
 
 ### Files changed
+
 - New: `models/presence.model.ts`, `services/fleet-socket.service.ts`,
   `services/dispatcher-presence.service.ts`, `components/presence-bar/*`,
   `services/dispatcher-presence.service.spec.ts` (23 tests, 9 of them ghost cases).
@@ -103,6 +113,7 @@ withheld leaves is shown in the presence bar.
 - `proxy.conf.json` already forwarded `/ws` with `ws: true` from Phase 1; no change needed.
 
 ### Phase 3a: rework after two-tab testing
+
 Two-tab testing exposed two defects in the first presence implementation: headcounts disagreed
 between tabs, a tab returning from the background wiped its roster, and ghost handling relied on a
 hard 10s timer copied from the server's internal delay.
@@ -140,6 +151,7 @@ than jumping the clock, which is not what a frozen tab does.
 Presence spec: 27 tests. Suite total: 95.
 
 ### Phase 3b: isSelf bug — two tabs shared one identity
+
 Two-tab testing showed a tab treating the dispatcher who joined after it as itself.
 
 Root cause was not the comparison but the **identity**: `DispatcherIdentityService` persisted the
@@ -153,6 +165,7 @@ the id, so route attribution (`assignedBy` / `lastModifiedBy`) is unaffected. Ad
 self/other comparison. Suite total: 99.
 
 ### For the next phase
+
 - **Truck alerts are unhandled.** `POST /api/fleet/:truckId/alert` and the `truck_alert` broadcast
   exist and nothing consumes them.
 - **`GET /api/telemetry/history/:truckId`** is still unused — the natural data source for a truck
@@ -161,6 +174,7 @@ self/other comparison. Suite total: 99.
 - Reassign still has no `If-Match` (carried over from Phase 2).
 
 ## Phase 4: Vehicle Detail Panel
+
 - **Goal:** Click a truck and see its telemetry in depth — speed, fuel, engine temp and mileage as
   live gauges and charts — alongside its assigned route, with a channel to send that truck an alert.
 - **Demands:**
@@ -200,6 +214,7 @@ self/other comparison. Suite total: 99.
     initial bundle until a truck is actually clicked.
 
 ### The main problem: the server has no memory, and Phase 4 asks us to draw the past
+
 Nothing stores telemetry. `sendTelemetrySSE` computes readings on the fly and writes them to the
 socket; `simulateTrucks` mutates trucks in place. There is no buffer, no log, no array of samples
 anywhere in the process.
@@ -222,6 +237,7 @@ This is an absence, not a bug, so it cannot be routed around — only designed f
   (`N measured · M backfilled`) rather than blended into the line.
 
 ### What Phase 1 already solved, and how not to undo it
+
 The pipeline is the thing worth protecting, and two of its guarantees come for free here — but only
 if the samples are keyed correctly.
 
@@ -244,6 +260,7 @@ The remaining risk was the **seam** where backfill meets live: the seed is stamp
 direction only — live always wins.
 
 ### Known server gaps carried into Phase 4
+
 - **Mileage is frozen.** `simulateTrucks` updates speed, location, fuel, temp and `lastUpdate` —
   never `mileage`. It is set once in `initFleet()` and never incremented for the server's lifetime.
   It is also absent from `GET /api/fleet`, so it needs its own per-truck fetch. Rendered as a
@@ -263,6 +280,7 @@ direction only — live always wins.
 - Reassign still has no `If-Match` (carried over from Phase 2, unchanged).
 
 ### Files changed
+
 - New pure modules: `services/sparkline.ts` (scales, path geometry, gauge arcs),
   `services/telemetry-history.ts` (sampling, bounded buffer, seed merge).
 - New services: `services/vehicle-detail.store.ts`, `services/alert.service.ts`,
@@ -281,10 +299,12 @@ direction only — live always wins.
   us on a truck we had left.
 
 ### Status — Phase 4 is not finished
+
 Build passes. Suite is **140 tests across 9 files**, up from 99: `sparkline.spec.ts` (23) and
 `telemetry-history.spec.ts` (18). No existing test was changed.
 
 Still outstanding:
+
 - **No specs for `AlertService` or `VehicleDetailStore`.** The dedupe-on-echo path, the
   seed-once-per-truck rule and the `fleet_reset` clear are all asserted only by reading the code.
   These are the two highest-value specs left and they are exactly the kind of thing that found real
@@ -294,6 +314,3 @@ Still outstanding:
 - **Bundle is 3.17 kB over the 500 kB warning budget** (503.17 kB; baseline was 490.06 kB). Not an
   error, and `@defer` already recovered 25 kB of it. `vehicle-detail.component.css` is over the 4 kB
   per-component style budget; `dashboard.component.css` was already over that budget before Phase 4.
-
-
-

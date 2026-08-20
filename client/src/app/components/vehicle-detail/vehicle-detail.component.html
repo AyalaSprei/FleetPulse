@@ -129,10 +129,6 @@
     <!-- Honest about what this number is: the simulator sets mileage once in
          initFleet() and never increments it, so it is a fixed snapshot, not a
          live odometer. -->
-    <p class="odometer__note">
-      Snapshot from <code>/api/fleet/{{ truck.id }}</code> — the only endpoint carrying mileage.
-      The simulator never increments it, so it does not tick.
-    </p>
 
     @if (detailError(); as message) {
       <p class="fault fault--danger">

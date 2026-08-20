@@ -19,6 +19,39 @@ import {
 const ROUTES_REFRESH_MS = 30_000;
 
 /**
+ * A rejected write held open for the dispatcher to resolve.
+ *
+ * While one of these exists its route is **quarantined**: neither the fallback
+ * poll nor the `route_updated` broadcast may write to it. The winning version is
+ * captured in `theirs` instead of being merged, so the dispatcher keeps looking
+ * at the state they acted on until they choose.
+ */
+export interface PendingConflict {
+  routeId: string;
+  /** The route as the dispatcher saw it when they acted. Stays on screen. */
+  mine: Route;
+  /** The change they attempted, replayed verbatim if they choose to force it. */
+  changes: UpdateRouteInput;
+  /** The winning server state, held aside rather than applied. */
+  theirs: Route | null;
+  /** Who made the last change to the winning route, read off the route itself. */
+  by: string | null;
+  conflict: RouteConflict;
+}
+
+/**
+ * The most recent actor the route object records.
+ *
+ * This is why the winning route is fetched at all. The server's three 409 bodies
+ * do not consistently name anyone — the mid-processing conflict
+ * (`server.js:283`) returns only `{ error, currentVersion }` — but the route
+ * *itself* always carries who touched it last.
+ */
+function lastActor(route: Route): string | null {
+  return route.lastModifiedBy ?? route.reassignedBy ?? route.assignedBy ?? null;
+}
+
+/**
  * Route state and write operations.
  *
  * On a 409 the local copy is refreshed from the server before the conflict is
@@ -37,13 +70,26 @@ export class RouteStore {
   private readonly _busy = signal<ReadonlySet<string>>(new Set());
   private readonly _creating = signal(false);
   private readonly _remotelyChanged = signal<ReadonlySet<string>>(new Set());
+  private readonly _pending = signal<ReadonlyMap<string, PendingConflict>>(new Map());
 
   readonly routes = this._routes.asReadonly();
   readonly conflict = this._conflict.asReadonly();
+  readonly pending = this._pending.asReadonly();
   readonly error = this._error.asReadonly();
   readonly creating = this._creating.asReadonly();
 
   readonly openRoutes = computed(() => this._routes().filter(isRouteOpen));
+
+  /**
+   * The conflict awaiting a decision.
+   *
+   * Deliberately independent of `_conflict`, which every subsequent write clears
+   * — assigning another route must not erase the banner and strand a route in
+   * quarantine with no way to resolve it.
+   */
+  readonly firstPending = computed<PendingConflict | null>(
+    () => [...this._pending().values()][0] ?? null,
+  );
 
   readonly sortedRoutes = computed(() =>
     [...this._routes()].sort((a, b) => {
@@ -80,6 +126,9 @@ export class RouteStore {
 
         case 'fleet_reset':
           this._routes.set([]);
+          // Every route it referred to is gone; there is nothing left to resolve.
+          this._pending.set(new Map());
+          this._conflict.set(null);
           this.fleet.refresh(true);
           break;
 
@@ -103,7 +152,9 @@ export class RouteStore {
    * in-flight write of our own, so our own broadcast does not flash at us.
    */
   private noteRemoteChange(routeId: string): void {
-    if (this.isBusy(routeId) || this._creating()) return;
+    // A frozen route already has an explicit banner; a "changed" flash on top of
+    // it would suggest the card updated, which is the opposite of what happened.
+    if (this.isBusy(routeId) || this._creating() || this.isFrozen(routeId)) return;
 
     this._remotelyChanged.update((current) => new Set(current).add(routeId));
     setTimeout(() => {
@@ -130,7 +181,7 @@ export class RouteStore {
   refresh(): void {
     this.api.loadRoutes().subscribe({
       next: (routes) => {
-        this._routes.set(routes);
+        this.applyServerRoutes(routes);
         this._error.set(null);
       },
       error: (error: unknown) => this._error.set(this.describe(error)),
@@ -177,7 +228,14 @@ export class RouteStore {
       },
       error: (error: unknown) => {
         this.markBusy(route.id, false);
-        this.handleWriteError(error, { routeId: route.id, attemptedVersion: route._version });
+        this.handleWriteError(error, {
+          routeId: route.id,
+          attemptedVersion: route._version,
+          // Retained so the rejected change can be shown and, if the dispatcher
+          // insists, replayed against whichever version won.
+          mine: route,
+          changes,
+        });
       },
     });
   }
@@ -205,13 +263,27 @@ export class RouteStore {
 
   private handleWriteError(
     error: unknown,
-    context: { routeId?: string; attemptedVersion?: number },
+    context: {
+      routeId?: string;
+      attemptedVersion?: number;
+      mine?: Route;
+      changes?: UpdateRouteInput;
+    },
   ): void {
     const conflict = toRouteConflict(error, context);
 
     if (conflict) {
       this._conflict.set(conflict);
-      // Pull the winning state so the card shows what actually happened.
+
+      // Only a version conflict has a "mine versus theirs" to resolve. The
+      // truck-busy 409 is about a *different* route we never held a version of,
+      // and reassign is not version-guarded at all, so neither is frozen.
+      if (conflict.kind === 'version' && context.mine && context.changes) {
+        this.freeze(context.mine, context.changes, conflict);
+      }
+
+      // Registered before the re-read on purpose: `applyServerRoutes` then
+      // captures the winning version into `theirs` instead of displaying it.
       this.refresh();
       return;
     }
@@ -219,7 +291,92 @@ export class RouteStore {
     this._error.set(this.describe(error));
   }
 
+  private freeze(mine: Route, changes: UpdateRouteInput, conflict: RouteConflict): void {
+    this._pending.update((current) =>
+      new Map(current).set(mine.id, {
+        routeId: mine.id,
+        mine,
+        changes,
+        theirs: null,
+        by: conflict.by,
+        conflict,
+      }),
+    );
+  }
+
+  private release(routeId: string): void {
+    this._pending.update((current) => {
+      if (!current.has(routeId)) return current;
+      const next = new Map(current);
+      next.delete(routeId);
+      return next;
+    });
+
+    if (this._conflict()?.routeId === routeId) this._conflict.set(null);
+  }
+
+  isFrozen(routeId: string): boolean {
+    return this._pending().has(routeId);
+  }
+
+  pendingFor(routeId: string): PendingConflict | null {
+    return this._pending().get(routeId) ?? null;
+  }
+
+  /** Adopt the version that won and let the route go live again. */
+  keepTheirs(routeId: string): void {
+    const entry = this._pending().get(routeId);
+    if (!entry) return;
+
+    const winner = entry.theirs;
+    this.release(routeId);
+
+    // Written after release so it is not caught by the quarantine it resolves.
+    if (winner) this.writeRoute(winner);
+    else this.refresh();
+  }
+
+  /**
+   * Re-send the original change against the version that won.
+   *
+   * The server accepts any status string, so this really can override a
+   * transition the dispatcher might not want — which is exactly why it is a
+   * deliberate second click and never automatic.
+   */
+  applyMine(routeId: string): void {
+    const entry = this._pending().get(routeId);
+    if (!entry) return;
+
+    const base = entry.theirs;
+    const changes = entry.changes;
+
+    this.release(routeId);
+
+    if (!base) {
+      // Never learned the winning version, so there is no safe If-Match to send.
+      this.refresh();
+      return;
+    }
+
+    // Shown before the write lands, so a second rejection re-freezes against the
+    // newer version rather than stacking on a stale one.
+    this.writeRoute(base);
+    this.update(base, changes);
+  }
+
   private upsert(route: Route): void {
+    // Quarantine. This is the path the other dispatcher's successful PATCH takes
+    // into our list, and it is the reason suppressing the REST re-read alone
+    // would not have frozen anything.
+    if (this._pending().has(route.id)) {
+      this.holdIncoming(route);
+      return;
+    }
+
+    this.writeRoute(route);
+  }
+
+  private writeRoute(route: Route): void {
     this._routes.update((routes) => {
       const index = routes.findIndex((existing) => existing.id === route.id);
       if (index === -1) return [...routes, route];
@@ -228,6 +385,42 @@ export class RouteStore {
       next[index] = route;
       return next;
     });
+  }
+
+  /**
+   * Captures a winning version without showing it.
+   *
+   * Version-guarded so a slow poll cannot replace a newer broadcast that already
+   * arrived — the same only-move-forward rule the telemetry pipeline uses.
+   */
+  private holdIncoming(route: Route): void {
+    this._pending.update((current) => {
+      const entry = current.get(route.id);
+      if (!entry) return current;
+      if (entry.theirs !== null && route._version <= entry.theirs._version) return current;
+
+      const next = new Map(current);
+      next.set(route.id, { ...entry, theirs: route, by: lastActor(route) });
+      return next;
+    });
+  }
+
+  /**
+   * Applies a freshly fetched list, leaving quarantined routes as the dispatcher
+   * last saw them while still capturing what the server now says.
+   */
+  private applyServerRoutes(incoming: Route[]): void {
+    const pending = this._pending();
+    if (pending.size === 0) {
+      this._routes.set(incoming);
+      return;
+    }
+
+    for (const route of incoming) {
+      if (pending.has(route.id)) this.holdIncoming(route);
+    }
+
+    this._routes.set(incoming.map((route) => pending.get(route.id)?.mine ?? route));
   }
 
   private markBusy(routeId: string, busy: boolean): void {

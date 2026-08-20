@@ -86,69 +86,79 @@
   color: var(--fp-text-dim);
 }
 
+/* One sentence and one action. The full detail (route id, both versions, the
+   server's own wording) is on the element's title so the banner stays short
+   without the information being thrown away. */
 .conflict {
-  border: 1px solid var(--fp-danger);
-  background: color-mix(in srgb, var(--fp-danger) 12%, transparent);
-  border-radius: 10px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.conflict__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid color-mix(in srgb, var(--fp-danger) 55%, transparent);
+  background: color-mix(in srgb, var(--fp-danger) 12%, transparent);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.conflict__text {
+  margin: 0;
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.conflict__text strong {
   color: var(--fp-danger);
 }
 
-.conflict__msg {
-  margin: 0;
-  font-size: 12px;
+.conflict__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
 }
 
-.conflict__grid {
+/* Both versions side by side, so the choice is made on the facts rather than
+   on remembering what you had just clicked. */
+.conflict__diff {
   margin: 0;
+  flex: 1 1 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
+  gap: 2px 10px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--fp-bg) 55%, transparent);
 }
 
-.conflict__grid > div {
+.conflict__diff > div {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 8px;
-  font-size: 11px;
+  min-width: 0;
 }
 
-.conflict__grid dt {
+.conflict__diff dt {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--fp-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.conflict__grid dd {
+.conflict__diff dd {
   margin: 0;
+  font-size: 12px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
-.conflict__who {
+.conflict__theirs {
   color: var(--fp-danger);
-}
-
-.conflict__who--unknown {
-  color: var(--fp-text-dim);
-  font-weight: 500;
-  font-style: italic;
-  cursor: help;
-}
-
-.conflict__hint {
-  margin: 0;
-  font-size: 11px;
-  color: var(--fp-text-dim);
 }
 
 .banner--error {
