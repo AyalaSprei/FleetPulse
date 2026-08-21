@@ -46,9 +46,10 @@ Npm start
 - **Mileage is a static snapshot, not live** — the server never updates it after truck creation, so it's shown as a labeled snapshot rather than a live counter.
 - **Alerts are session-local** — there's no persistence or replay on the server, so alerts are lost on reload and invisible to a dispatcher who connects later.
 - **Presence names are dispatcher IDs**, not display names — the server doesn't collect a name field.
+- **Map height is coupled to the side panel's content length.**
 
 ## What you'd improve with more time
 
-**Client-side error handling, including reconnection resilience**
+**Search/filter** — the truck and route lists have no search or filter; as the fleet grows past a handful of trucks, a flat list stops being usable.
 
-Two gaps stand out: there's no global error boundary catching unexpected runtime exceptions (a malformed payload, a null reference) before they crash the view, and it's unclear whether SSE/WebSocket auto-reconnect after a real network drop, with no visible "reconnecting..." indicator to tell the dispatcher when on-screen data may be stale.
+**General UI polish** — beyond the above, the interface would benefit from a broader visual pass (spacing, hierarchy, responsiveness) rather than the current focused, functionality-first styling.

@@ -19,10 +19,9 @@
 
 @if (retryNotice(); as notice) {
   <p class="banner banner--warn" role="status">
-    Fleet service returned 503 — retry {{ notice.attempt }} of {{ notice.maxAttempts }} in
-    {{ notice.waitMs / 1000 | number: '1.0-1' }}s
-    {{ notice.fromHeader ? '(honouring Retry-After)' : '(client backoff — no Retry-After header)' }}
-  </p>
+  Reconnecting to the fleet service… retrying in {{ notice.waitMs / 1000 | number: '1.0-0' }}s
+  (attempt {{ notice.attempt }}/{{ notice.maxAttempts }})
+</p>
 }
 
 @if (error(); as message) {
@@ -121,7 +120,7 @@
 
     <!-- Made visible on purpose: the dispatcher should be able to see how much
          of the raw stream was corrected before it reached the screen. -->
-    <footer class="pipeline" aria-label="Telemetry pipeline">
+    <!-- <footer class="pipeline" aria-label="Telemetry pipeline">
       <h3>Stream integrity</h3>
       <dl>
         <div><dt>Events</dt><dd>{{ telemetryStats().eventsReceived }}</dd></div>
@@ -143,7 +142,7 @@
         <div><dt>Fuel glitches</dt><dd>{{ telemetryStats().fuelGlitches }}</dd></div>
         <div><dt>Reconnects</dt><dd>{{ telemetryStats().reconnects }}</dd></div>
       </dl>
-    </footer>
+    </footer> -->
   </aside>
 
   <!-- Deferred: the charts, gauges and alert composer are only reachable once a

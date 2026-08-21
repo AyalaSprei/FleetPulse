@@ -18,11 +18,23 @@
 .assign__row {
   display: flex;
   gap: 6px;
+  align-items: flex-start;
+}
+
+/* Wraps a field + its inline error so the error sits directly under the
+   input it belongs to without disturbing the row's flex layout. */
+.field-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .field {
   flex: 1;
   min-width: 0;
+  width: 100%;
   font: inherit;
   font-size: 12px;
   padding: 6px 8px;
@@ -39,6 +51,23 @@
 .field:focus-visible {
   outline: 2px solid var(--fp-accent);
   outline-offset: 1px;
+}
+
+/* Invalid state: red border, matching the conflict banner's danger color so
+   validation errors read consistently with the rest of the app. */
+.field--invalid {
+  border-color: var(--fp-danger);
+}
+
+.field--invalid:focus-visible {
+  outline-color: var(--fp-danger);
+}
+
+.field-error {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--fp-danger);
 }
 
 .btn {
@@ -84,6 +113,37 @@
   margin: 0;
   font-size: 11px;
   color: var(--fp-text-dim);
+}
+
+/* Confirmation banner for a status change / reassignment — same shape as
+   .conflict below but in the accent color rather than danger, since this is
+   a routine "are you sure" and not an error state. Inline in the document
+   flow, so there's no z-index/stacking-context to fight. */
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid color-mix(in srgb, var(--fp-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--fp-accent) 12%, transparent);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.confirm__text {
+  margin: 0;
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.confirm__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
 }
 
 /* One sentence and one action. The full detail (route id, both versions, the

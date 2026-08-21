@@ -71,7 +71,7 @@ export class VehicleDetailStore {
     // `lastReadingAt`, so out-of-order frames and collapsed GPS batches are
     // already dealt with — sampling on a wall-clock timer would undo both.
     effect(() => {
-      const telemetry = this.telemetry.telemetry();
+      const telemetry = this.telemetry.renderTelemetry();
       if (telemetry.size === 0) return;
 
       this._history.update((current) => {

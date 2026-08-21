@@ -1,11 +1,22 @@
-
-
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouteCardComponent, ReassignRequest, StatusChangeRequest } from '../route-card/route-card.component';
 import { RouteStore } from '../../services/route.store';
 import { FleetStore } from '../../services/fleet.store';
 import { DispatcherIdentityService } from '../../services/dispatcher-identity.service';
-import { ROUTE_PRIORITIES, RoutePriority } from '../../models/route.model';
+import { ROUTE_PRIORITIES, RoutePriority, Route } from '../../models/route.model';
+
+/** Minimum usable length for a destination — guards against a stray space or single character. */
+const MIN_DESTINATION_LENGTH = 2;
+
+/** A route action awaiting the dispatcher's confirmation in the modal. */
+interface PendingConfirmation {
+  kind: 'status' | 'reassign';
+  route: Route;
+  /** New status (kind: 'status') or target truck id (kind: 'reassign'). */
+  value: string;
+  /** Human-readable label for the value, shown in the modal body. */
+  valueLabel: string;
+}
 
 /**
  * Route management panel: create, advance status, reassign, and surface 409
@@ -36,9 +47,66 @@ export class RouteManagerComponent {
   readonly priority = signal<RoutePriority>('normal');
   readonly notes = signal('');
 
-  readonly canSubmit = computed(
-    () => this.truckId() !== '' && this.destination().trim() !== '' && !this.creating(),
+  // --- Input validation for the create-route form --------------------------
+  readonly destinationTouched = signal(false);
+
+  readonly destinationError = computed<string | null>(() => {
+    const value = this.destination().trim();
+    if (value === '') return 'Destination is required.';
+    if (value.length < MIN_DESTINATION_LENGTH) {
+      return `Destination must be at least ${MIN_DESTINATION_LENGTH} characters.`;
+    }
+    return null;
+  });
+
+  readonly truckError = computed<string | null>(() =>
+    this.truckId() === '' ? 'Select a truck.' : null,
   );
+  // ---------------------------------------------------------------------------
+
+  readonly canSubmit = computed(
+    () =>
+      this.truckError() === null &&
+      this.destinationError() === null &&
+      !this.creating(),
+  );
+
+  // --- Confirmation modal for route-changing actions ------------------------
+  // Status changes and reassignments affect what other dispatchers see, so
+  // they go through this modal rather than applying immediately.
+
+  readonly pendingConfirmation = signal<PendingConfirmation | null>(null);
+
+  readonly confirmTitle = computed<string>(() => {
+    const pending = this.pendingConfirmation();
+    return pending?.kind === 'reassign' ? 'Reassign route' : 'Change route status';
+  });
+
+  readonly confirmMessage = computed<string>(() => {
+    const pending = this.pendingConfirmation();
+    if (!pending) return '';
+    const destination = pending.route.destination ?? pending.route.id;
+    return pending.kind === 'reassign'
+      ? `Reassign "${destination}" to ${pending.valueLabel}?`
+      : `Change "${destination}" to "${pending.valueLabel}"?`;
+  });
+
+  confirmPending(): void {
+    const pending = this.pendingConfirmation();
+    if (!pending) return;
+
+    if (pending.kind === 'status') {
+      this.store.updateStatus(pending.route, pending.value as StatusChangeRequest['status']);
+    } else {
+      this.store.reassign(pending.route, pending.value);
+    }
+    this.pendingConfirmation.set(null);
+  }
+
+  cancelPending(): void {
+    this.pendingConfirmation.set(null);
+  }
+  // ---------------------------------------------------------------------------
 
   /**
    * One short sentence explaining the rejection, phrased per conflict kind.
@@ -138,6 +206,7 @@ export class RouteManagerComponent {
   }
 
   setDestination(event: Event): void {
+    this.destinationTouched.set(true);
     this.destination.set((event.target as HTMLInputElement).value);
   }
 
@@ -151,6 +220,7 @@ export class RouteManagerComponent {
 
   submit(event: Event): void {
     event.preventDefault();
+    this.destinationTouched.set(true);
     if (!this.canSubmit()) return;
 
     this.store.create({
@@ -164,14 +234,25 @@ export class RouteManagerComponent {
     this.destination.set('');
     this.notes.set('');
     this.priority.set('normal');
+    this.destinationTouched.set(false);
   }
 
   onStatusChange({ route, status }: StatusChangeRequest): void {
-    this.store.updateStatus(route, status);
+    this.pendingConfirmation.set({
+      kind: 'status',
+      route,
+      value: status,
+      valueLabel: status,
+    });
   }
 
   onReassign({ route, newTruckId }: ReassignRequest): void {
-    this.store.reassign(route, newTruckId);
+    this.pendingConfirmation.set({
+      kind: 'reassign',
+      route,
+      value: newTruckId,
+      valueLabel: this.truckName(newTruckId),
+    });
   }
 
   dismissConflict(): void {

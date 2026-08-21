@@ -100,13 +100,6 @@
       }
     </p>
 
-    @if (seedState() === 'loaded' && counts().seeded > 0) {
-      <p class="chart__warning">
-        Backfilled points are synthetic. The server stores no telemetry and generates
-        <code>/api/telemetry/history</code> from the truck's current values on each request, so
-        they are shape, not history. They are fetched once and never refreshed.
-      </p>
-    }
     @if (seedState() === 'failed') {
       <p class="chart__note">Backfill unavailable — the chart is filling from the live stream.</p>
     }

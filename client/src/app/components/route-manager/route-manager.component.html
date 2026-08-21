@@ -1,17 +1,24 @@
-<form class="assign" (submit)="submit($event)">
+<form class="assign" (submit)="submit($event)" novalidate>
   <div class="assign__row">
-    <select
-      class="field"
-      [value]="truckId()"
-      (change)="setTruck($event)"
-      aria-label="Truck to assign"
-      required
-    >
-      <option value="">Select truck…</option>
-      @for (truck of assignableTrucks(); track truck.id) {
-        <option [value]="truck.id">{{ truck.name }} ({{ truck.status }})</option>
+    <div class="field-wrap">
+      <select
+        class="field"
+        [class.field--invalid]="destinationTouched() && truckError()"
+        [value]="truckId()"
+        (change)="setTruck($event)"
+        aria-label="Truck to assign"
+        [attr.aria-invalid]="destinationTouched() && truckError() ? true : null"
+        required
+      >
+        <option value="">Select truck…</option>
+        @for (truck of assignableTrucks(); track truck.id) {
+          <option [value]="truck.id">{{ truck.name }} ({{ truck.status }})</option>
+        }
+      </select>
+      @if (destinationTouched() && truckError(); as msg) {
+        <p class="field-error">{{ msg }}</p>
       }
-    </select>
+    </div>
 
     <select class="field field--sm" [value]="priority()" (change)="setPriority($event)" aria-label="Priority">
       @for (option of priorities; track option) {
@@ -21,14 +28,21 @@
   </div>
 
   <div class="assign__row">
-    <input
-      class="field"
-      type="text"
-      placeholder="Destination"
-      [value]="destination()"
-      (input)="setDestination($event)"
-      required
-    />
+    <div class="field-wrap">
+      <input
+        class="field"
+        [class.field--invalid]="destinationTouched() && destinationError()"
+        type="text"
+        placeholder="Destination"
+        [value]="destination()"
+        (input)="setDestination($event)"
+        [attr.aria-invalid]="destinationTouched() && destinationError() ? true : null"
+        required
+      />
+      @if (destinationTouched() && destinationError(); as msg) {
+        <p class="field-error">{{ msg }}</p>
+      }
+    </div>
     <button type="submit" class="btn btn--primary" [disabled]="!canSubmit()">
       {{ creating() ? 'Assigning…' : 'Assign' }}
     </button>
@@ -46,6 +60,25 @@
     <p class="hint">Every available truck already has a route.</p>
   }
 </form>
+
+<!-- Confirmation banner for a status change / reassignment, in the same
+     inline style as the conflict banner below — no overlay, no stacking
+     context to fight with the rest of the layout. -->
+@if (pendingConfirmation(); as pending) {
+  <div class="confirm" role="alertdialog" [attr.aria-label]="confirmTitle()">
+    <p class="confirm__text">
+      <strong>{{ confirmTitle() }}.</strong> {{ confirmMessage() }}
+    </p>
+    <div class="confirm__actions">
+      <button type="button" class="btn btn--ghost btn--sm" (click)="cancelPending()">
+        Cancel
+      </button>
+      <button type="button" class="btn btn--primary btn--sm" (click)="confirmPending()">
+        Confirm
+      </button>
+    </div>
+  </div>
+}
 
 <!-- 409s name the dispatcher the server named, and nobody otherwise. Versions and
      route id live in the tooltip so the banner stays one readable sentence. -->

@@ -1,4 +1,6 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { auditTime } from 'rxjs/operators';
 import { API_BASE_URL } from './api.config';
 import {
   ConnectionState,
@@ -27,6 +29,14 @@ const EMPTY_STATS: TelemetryStats = {
 const RECONNECT_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 15_000];
 
 /**
+ * Minimum gap between UI-facing telemetry updates. With 12 trucks updating
+ * every 2s, `_telemetry` itself can change many times a second (single
+ * readings + batches); components should render off `renderTelemetry`
+ * instead, which is capped to this rate.
+ */
+const RENDER_THROTTLE_MS = 500;
+
+/**
  * Owns the SSE connection to `/api/telemetry/stream` and nothing else.
  *
  * Responsibilities are deliberately narrow: open/close the stream, parse frames,
@@ -46,8 +56,24 @@ export class TelemetryService {
   private readonly _stats = signal<TelemetryStats>(EMPTY_STATS);
   private readonly _lastError = signal<string | null>(null);
 
-  /** Per-truck cleaned telemetry, keyed by truckId. */
+  /**
+   * Per-truck cleaned telemetry, keyed by truckId. Updates as soon as a
+   * reading is processed — use this for logic that needs the latest value
+   * immediately (e.g. alerting), not for rendering.
+   */
   readonly telemetry = this._telemetry.asReadonly();
+
+  /**
+   * Same data as `telemetry`, but capped to at most one emission every
+   * `RENDER_THROTTLE_MS`. Components (map, list, gauges) should read from
+   * this instead of `telemetry` directly, so a burst of SSE frames doesn't
+   * trigger a re-render per frame.
+   */
+  readonly renderTelemetry = toSignal(
+    toObservable(this._telemetry).pipe(auditTime(RENDER_THROTTLE_MS)),
+    { initialValue: this._telemetry() },
+  );
+
   readonly connection = this._connection.asReadonly();
   readonly stats = this._stats.asReadonly();
   readonly lastError = this._lastError.asReadonly();

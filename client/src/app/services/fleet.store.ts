@@ -41,7 +41,7 @@ export class FleetStore {
   readonly retryNotice = this.api.retryNotice;
 
   readonly trucks = computed<TruckView[]>(() => {
-    const telemetry = this.telemetryService.telemetry();
+    const telemetry = this.telemetryService.renderTelemetry();
     const roster = this._roster();
     const now = this._now();
 

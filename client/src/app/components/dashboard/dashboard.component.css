@@ -183,17 +183,24 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
+  /* Forces the row to claim all height left over from :host's 1fr row,
+     instead of an implicit "auto" row shrinking to the shortest sibling's
+     content — which was dragging the map down with a short route/roster list. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
-  min-height: 0;
+  height: 100%;
+  min-height: 100%;
 }
 
 /* The detail drawer is a third column rather than an overlay: the map and the
    roster stay visible, so fleet context is not traded for truck detail. */
 .layout--detail {
   grid-template-columns: minmax(0, 1fr) 340px 360px;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .panel--detail {
+  height: 100%;
   min-height: 0;
   display: grid;
 }
@@ -202,6 +209,7 @@
   background: var(--fp-surface);
   border: 1px solid var(--fp-border);
   border-radius: 12px;
+  height: 100%;
   min-height: 0;
 }
 
@@ -214,6 +222,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 10px 12px 12px;
+  height: 100%;
   min-height: 0;
 }
 
